@@ -136,6 +136,14 @@ export const triviaQuestions: TriviaQuestion[] = [
   }
 ];
 
+// Check payment details shown in the Sponsors section. Payee and address stay hidden until both are filled in.
+// Only put the official payee name and an official university mailing address here: never bank, tax ID or personal details.
+export const CHECK_PAYMENT = {
+  payee: '',
+  address: '', // use \n for line breaks
+  memo: 'SLS 2027 – your company name – sponsorship tier',
+};
+
 export const sponsorPackages: SponsorPackage[] = [
   {
     tier: 'Diamond',

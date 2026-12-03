@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
-import { scheduleData, triviaQuestions, sponsorPackages, teamGroups, EVENT_DATES, EVENT_PHOTOS_URL, PHOTOS_FROM } from './data';
+import { scheduleData, triviaQuestions, sponsorPackages, CHECK_PAYMENT, teamGroups, EVENT_DATES, EVENT_PHOTOS_URL, PHOTOS_FROM } from './data';
 import hero800 from './assets/images/hero-group-800.webp';
 import hero1280 from './assets/images/hero-group-1280.webp';
 import hero1920 from './assets/images/hero-group-1920.webp';
@@ -572,7 +572,7 @@ function ShowroomChapter({
                   <p className="tier-label">{tier}</p>
                   <div className="sponsor-row">
                     <div className="sponsor-tile sponsor-tile-empty">
-                      <div className="sponsor-name">Sponsors coming soon</div>
+                      <div className="sponsor-name">Your logo here</div>
                       <button type="button" className="sponsor-ind sponsor-link" onClick={() => scrollTo('sponsor-packages')}>
                         Become a {tier} sponsor →
                       </button>
@@ -598,7 +598,7 @@ function ShowroomChapter({
                       {p.perks.map((perk) => <li key={perk}>{perk}</li>)}
                     </ul>
                     <button type="button" className="btn btn-dark btn-block" onClick={() => scrollTo('sponsor-notify')}>
-                      Sponsorship opening soon
+                      Become a {p.tier} sponsor
                     </button>
                   </article>
                 ))}
@@ -606,11 +606,23 @@ function ShowroomChapter({
 
               <div id="sponsor-notify" className="sponsor-form-wrap">
                 <div className="sponsor-form-intro">
-                  <h3 className="section-title" style={{ fontSize: 'var(--text-3xl)' }}>Sponsorship opens soon</h3>
+                  <h3 className="section-title" style={{ fontSize: 'var(--text-3xl)' }}>Sponsorship is open</h3>
                   <p className="section-lead" style={{ marginTop: 16 }}>
-                    Online sponsorship isn’t live yet. To reserve a tier or ask a question, email <a className="showroom-link" href="mailto:unf.ite@unf.edu">unf.ite@unf.edu</a> or
+                    Every tier is available now, payable by check. Online payment is coming soon. To reserve a tier and get check payment details, email <a className="showroom-link" href="mailto:unf.ite@unf.edu">unf.ite@unf.edu</a> or
                     call <a className="showroom-link" href="tel:+19048841496">(904) 884-1496</a>.
                   </p>
+                  <dl className="check-details">
+                    {CHECK_PAYMENT.payee && CHECK_PAYMENT.address && (
+                      <>
+                        <dt>Make checks payable to</dt>
+                        <dd>{CHECK_PAYMENT.payee}</dd>
+                        <dt>Mail to</dt>
+                        <dd style={{ whiteSpace: 'pre-line' }}>{CHECK_PAYMENT.address}</dd>
+                      </>
+                    )}
+                    <dt>Memo line</dt>
+                    <dd>{CHECK_PAYMENT.memo}</dd>
+                  </dl>
                 </div>
                 <img
                   className="sponsor-chapter-logo"
