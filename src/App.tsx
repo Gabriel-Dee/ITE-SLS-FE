@@ -608,7 +608,7 @@ function ShowroomChapter({
                 <div className="sponsor-form-intro">
                   <h3 className="section-title" style={{ fontSize: 'var(--text-3xl)' }}>Sponsorship is open</h3>
                   <p className="section-lead" style={{ marginTop: 16 }}>
-                    Every tier is available now, payable by check. Online payment is coming soon. To reserve a tier and get check payment details, email <a className="showroom-link" href="mailto:unf.ite@unf.edu">unf.ite@unf.edu</a> or
+                    Every tier is available now, payable by check. Online payment is coming soon. To reserve a tier or ask a question, email <a className="showroom-link" href="mailto:unf.ite@unf.edu">unf.ite@unf.edu</a> or
                     call <a className="showroom-link" href="tel:+19048841496">(904) 884-1496</a>.
                   </p>
                   <dl className="check-details">
