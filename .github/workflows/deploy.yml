@@ -30,6 +30,7 @@ jobs:
       - run: npm run lint
       - run: npm run build
       # SFTP since the Dec 2026 Reclaim server move: its firewall blocks FTP passive ports, SFTP needs only one port.
+      # index.html goes up last, so visitors never get a page whose new JS/CSS isn't on the server yet (blank page).
       # ponytail: never deletes on the server, so old hashed assets pile up; add --delete once SFTP_DIR is confirmed to hold only the site.
       - name: Upload dist/ over SFTP
         env:
@@ -42,4 +43,4 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq lftp >/dev/null
           lftp -u "$SFTP_USER" --env-password -p "$SFTP_PORT" "sftp://$SFTP_HOST" \
-            -e "set sftp:auto-confirm yes; set net:max-retries 2; mirror -R --verbose $DRY_RUN dist/ $SFTP_DIR/; bye"
+            -e "set sftp:auto-confirm yes; set net:max-retries 2; mirror -R --verbose $DRY_RUN -x '^index\.html$' dist/ $SFTP_DIR/; mirror -R --verbose $DRY_RUN -I index.html dist/ $SFTP_DIR/; bye"
