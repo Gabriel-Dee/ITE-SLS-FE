@@ -1154,6 +1154,28 @@
       padding-left: var(--space-4);
       position: relative;
     }
+    .hotels-title {
+      font-size: var(--text-xl);
+      font-weight: 500;
+      color: var(--fg);
+      margin: var(--space-12) 0 var(--space-4);
+    }
+    .hotel-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: var(--space-4);
+    }
+    .hotel-card {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+      padding: var(--space-5);
+      border: 1px solid var(--border-soft);
+    }
+    .hotel-name { font-size: var(--text-base); font-weight: 500; color: var(--fg); }
+    .hotel-address { color: var(--muted); font-size: var(--text-sm); }
+    .hotel-rate { color: var(--fg-2); }
+    .hotel-book { margin-top: auto; }
     .log-item li::before {
       content: "";
       position: absolute;

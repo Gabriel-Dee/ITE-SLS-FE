@@ -537,15 +537,7 @@ function ShowroomChapter({
                 </div>
                 <div className="log-item">
                   <h4>Lodging</h4>
-                  <p>These hotels near campus are our recommendations. Book directly with the hotel for the nights you’ll be in Jacksonville, and plan your own ride to the Student Union.</p>
-                  <ul>
-                    {HOTELS.map((h) => (
-                      <li key={h.name}>
-                        <span style={{ color: 'var(--fg)' }}>{h.name}</span>
-                        {h.rate ? <><br />{h.rate}</> : null}
-                      </li>
-                    ))}
-                  </ul>
+                  <p>We recommend the hotels below, all a short drive from campus. Book directly with the hotel for the nights you’ll be in Jacksonville, and plan your own ride to the Student Union.</p>
                 </div>
                 <div className="log-item">
                   <h4>Arrival</h4>
@@ -555,6 +547,19 @@ function ShowroomChapter({
                     <li>Show your registration confirmation at check-in to pick up your badge</li>
                   </ul>
                 </div>
+              </div>
+              <h3 className="hotels-title">Recommended hotels</h3>
+              <div className="hotel-grid">
+                {HOTELS.map((h) => (
+                  <article key={h.name} className="hotel-card">
+                    <h4 className="hotel-name">{h.name}</h4>
+                    <p className="hotel-address">{h.address}</p>
+                    <p className="hotel-rate">{h.rate ? `From $${h.rate} a night, plus tax` : 'See current rates on the hotel’s site'}</p>
+                    <a className="btn btn-dark btn-block hotel-book" href={h.url} target="_blank" rel="noopener noreferrer" aria-label={`Book ${h.name} (opens in a new tab)`}>
+                      Book this hotel
+                    </a>
+                  </article>
+                ))}
               </div>
             </div>
           </section>

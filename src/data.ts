@@ -136,14 +136,36 @@ export const triviaQuestions: TriviaQuestion[] = [
   }
 ];
 
-// Hotels near campus recommended to attendees in the Logistics section. Attendees book directly with the hotel.
-// rate: nightly rate quoted to the chapter; leave it out when there is no quote.
-export const HOTELS: { name: string; rate?: string }[] = [
-  { name: 'Hyatt Place Jacksonville / St. Johns Town Center', rate: 'From $169 a night' },
-  { name: 'Homewood Suites by Hilton Jacksonville – St. Johns Town Center', rate: 'Queen studio suite $249, king one-bedroom suite $259 a night, plus tax' },
-  { name: 'Holiday Inn Express & Suites Jacksonville – Town Center' },
-  { name: 'Hyatt Studios Jacksonville' },
-  { name: 'Hilton Garden Inn Jacksonville JTB / Deerwood Park' },
+// Hotels near campus recommended in the Logistics section. Attendees book directly on the hotel's own site.
+// rate: lowest nightly rate quoted to the chapter, before tax. Leave it out when there is no quote.
+export const HOTELS: { name: string; address: string; url: string; rate?: number }[] = [
+  {
+    name: 'Hyatt Place Jacksonville / St. Johns Town Center',
+    address: '4742 Town Center Pkwy, Jacksonville, FL 32246',
+    url: 'https://www.hyatt.com/hyatt-place/en-US/jaxzs-hyatt-place-jacksonville-st-johns-town-center',
+    rate: 169,
+  },
+  {
+    name: 'Homewood Suites by Hilton Jacksonville – St. Johns Town Center',
+    address: '10434 Midtown Pkwy, Jacksonville, FL 32246',
+    url: 'https://www.hilton.com/en/hotels/jaxhwhw-homewood-suites-jacksonville-south-st-johns-ctr/',
+    rate: 249,
+  },
+  {
+    name: 'Holiday Inn Express & Suites Jacksonville – Town Center',
+    address: '10573 Brightman Blvd, Jacksonville, FL 32246',
+    url: 'https://www.ihg.com/holidayinnexpress/hotels/us/en/jacksonville/jaxgh/hoteldetail',
+  },
+  {
+    name: 'Hyatt Studios Jacksonville / St. Johns Town Center',
+    address: '11565 Village Crossing Dr, Jacksonville, FL 32256',
+    url: 'https://www.hyatt.com/hyatt-studios/en-US/jaxst-hyatt-studios-jacksonville-st-johns-town-center',
+  },
+  {
+    name: 'Hilton Garden Inn Jacksonville JTB / Deerwood Park',
+    address: '9745 Gate Pkwy N, Jacksonville, FL 32246',
+    url: 'https://www.hilton.com/en/hotels/jaxdpgi-hilton-garden-inn-jacksonville-jtb-deerwood-park/',
+  },
 ];
 
 // UNF gift site ticket picker: student/professional registration and all sponsor tiers.
