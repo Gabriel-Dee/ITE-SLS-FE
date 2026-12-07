@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
-import { scheduleData, triviaQuestions, sponsorPackages, CHECK_PAYMENT, teamGroups, EVENT_DATES, EVENT_PHOTOS_URL, PHOTOS_FROM } from './data';
+import { scheduleData, triviaQuestions, sponsorPackages, teamGroups, EVENT_DATES, EVENT_PHOTOS_URL, PHOTOS_FROM, REGISTER_URL } from './data';
 import hero800 from './assets/images/hero-group-800.webp';
 import hero1280 from './assets/images/hero-group-1280.webp';
 import hero1920 from './assets/images/hero-group-1920.webp';
@@ -13,7 +13,6 @@ import imgBowlTeams from './assets/images/traffic_bowl_teams.webp';
 import imgUnfCampus from './assets/images/unf-campus-905.webp';
 import imgDistrictLogo from './assets/images/ite-fprd-logo.png';
 import imgIteUnfLogo from './assets/images/ite-unf-student-chapter-logo-white.png';
-import imgIteUnfLogoColor from './assets/images/ite-unf-student-chapter-logo-osprey.png';
 import sponsorshipPackagePdf from './assets/docs/ITE-SLS-2027-Sponsorship-Package.pdf?url';
 
 const tmcSrcSet = `${tmc800} 800w, ${tmc1280} 1280w, ${tmc1920} 1920w`;
@@ -259,7 +258,8 @@ function ShowroomChapter({
                 ))}
               </nav>
               <div className="nav-actions">
-                <button type="button" className="btn btn-primary" onClick={() => scrollTo('registration')}>Registration info</button>
+                <button type="button" className="btn btn-secondary" onClick={() => scrollTo('sponsor-packages')}>Become a sponsor</button>
+                <a className="btn btn-primary" href={REGISTER_URL} target="_blank" rel="noopener noreferrer">Register now</a>
               </div>
               <button type="button" className="nav-toggle" aria-label={mobileOpen ? 'Close menu' : 'Open menu'} aria-expanded={mobileOpen} aria-controls="mobile-nav" onClick={() => setMobileOpen(!mobileOpen)}>
                 <Icon d={mobileOpen ? 'M6 6l12 12M6 18L18 6' : 'M4 7h16M4 12h16M4 17h16'} size={22} />
@@ -269,7 +269,8 @@ function ShowroomChapter({
               {navItems.map((n) => (
                 <button key={n.id} type="button" tabIndex={mobileOpen ? 0 : -1} onClick={() => scrollTo(n.id)}>{n.label}</button>
               ))}
-              <button type="button" className="btn btn-primary btn-block" tabIndex={mobileOpen ? 0 : -1} onClick={() => scrollTo('registration')}>Registration info</button>
+              <button type="button" className="btn btn-secondary btn-block" tabIndex={mobileOpen ? 0 : -1} onClick={() => scrollTo('sponsor-packages')}>Become a sponsor</button>
+              <a className="btn btn-primary btn-block" tabIndex={mobileOpen ? 0 : -1} href={REGISTER_URL} target="_blank" rel="noopener noreferrer">Register now</a>
             </div>
           </header>
 
@@ -296,7 +297,8 @@ function ShowroomChapter({
                 Student chapters, faculty mentors, and agency partners meet at the University of North Florida for two days to explore career paths, build career-ready skills, and connect with employers.
               </p>
               <div className="cta-row hero-cta">
-                <button type="button" className="btn btn-primary" onClick={() => scrollTo('registration')}>Registration info</button>
+                <a className="btn btn-primary" href={REGISTER_URL} target="_blank" rel="noopener noreferrer">Register now</a>
+                <button type="button" className="btn btn-secondary btn-on-dark" onClick={() => scrollTo('sponsor-packages')}>Become a sponsor</button>
                 <button type="button" className="btn btn-secondary btn-on-dark" onClick={() => scrollTo('schedule')}>View schedule</button>
               </div>
             </div>
@@ -573,9 +575,9 @@ function ShowroomChapter({
                   <div className="sponsor-row">
                     <div className="sponsor-tile sponsor-tile-empty">
                       <div className="sponsor-name">Your logo here</div>
-                      <button type="button" className="sponsor-ind sponsor-link" onClick={() => scrollTo('sponsor-packages')}>
+                      <a className="sponsor-ind sponsor-link" href={REGISTER_URL} target="_blank" rel="noopener noreferrer">
                         Become a {tier} sponsor →
-                      </button>
+                      </a>
                     </div>
                   </div>
                 </div>
@@ -597,41 +599,13 @@ function ShowroomChapter({
                     <ul className="package-perks">
                       {p.perks.map((perk) => <li key={perk}>{perk}</li>)}
                     </ul>
-                    <button type="button" className="btn btn-dark btn-block" onClick={() => scrollTo('sponsor-notify')}>
+                    <a className="btn btn-dark btn-block" href={REGISTER_URL} target="_blank" rel="noopener noreferrer">
                       Become a {p.tier} sponsor
-                    </button>
+                    </a>
                   </article>
                 ))}
               </div>
 
-              <div id="sponsor-notify" className="sponsor-form-wrap">
-                <div className="sponsor-form-intro">
-                  <h3 className="section-title" style={{ fontSize: 'var(--text-3xl)' }}>Sponsorship is open</h3>
-                  <p className="section-lead" style={{ marginTop: 16 }}>
-                    Every tier is available now, payable by check. Online payment is coming soon. To reserve a tier or ask a question, email <a className="showroom-link" href="mailto:unf.ite@unf.edu">unf.ite@unf.edu</a> or
-                    call <a className="showroom-link" href="tel:+19048841496">(904) 884-1496</a>.
-                  </p>
-                  <dl className="check-details">
-                    {CHECK_PAYMENT.payee && CHECK_PAYMENT.address && (
-                      <>
-                        <dt>Make checks payable to</dt>
-                        <dd>{CHECK_PAYMENT.payee}</dd>
-                        <dt>Mail to</dt>
-                        <dd style={{ whiteSpace: 'pre-line' }}>{CHECK_PAYMENT.address}</dd>
-                      </>
-                    )}
-                    <dt>Memo line</dt>
-                    <dd>{CHECK_PAYMENT.memo}</dd>
-                  </dl>
-                </div>
-                <img
-                  className="sponsor-chapter-logo"
-                  src={imgIteUnfLogoColor}
-                  alt="ITE University of North Florida Student Chapter — Florida Puerto Rico District"
-                  width={240}
-                  height={134}
-                />
-              </div>
             </div>
           </section>
 
@@ -639,11 +613,12 @@ function ShowroomChapter({
             <div className="container">
               <div className="section-head">
                 <p className="eyebrow">Registration</p>
-                <h2 className="section-title">Registration opens soon</h2>
+                <h2 className="section-title">Registration is open</h2>
               </div>
               <div className="badge-done">
                 <p style={{ fontSize: 'var(--text-2xl)', fontWeight: 500, margin: '0 0 16px' }}>Save the date: {EVENT_DATES}</p>
-                <p style={{ color: 'var(--fg-2)' }}>Registration for SLS 2027 at the University of North Florida isn’t open yet — check back here soon.</p>
+                <p style={{ color: 'var(--fg-2)' }}>Student registration is $20 and professional registration is $120. Sponsors can buy any tier on the same page.</p>
+                <a className="btn btn-primary" style={{ marginTop: 24 }} href={REGISTER_URL} target="_blank" rel="noopener noreferrer">Register now</a>
               </div>
             </div>
           </section>
@@ -697,9 +672,9 @@ function ShowroomChapter({
                   <p className="footer-top-copy">
                     Student chapters across the Florida–Puerto Rico District meet at UNF for leadership, career workshops, and the Collegiate Traffic Bowl.
                   </p>
-                  <button type="button" className="btn footer-cta" onClick={() => scrollTo('registration')}>
-                    Registration info
-                  </button>
+                  <a className="btn footer-cta" href={REGISTER_URL} target="_blank" rel="noopener noreferrer">
+                    Register now
+                  </a>
                 </div>
               </div>
 

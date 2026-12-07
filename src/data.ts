@@ -136,13 +136,8 @@ export const triviaQuestions: TriviaQuestion[] = [
   }
 ];
 
-// Check payment details shown in the Sponsors section. Payee and address stay hidden until both are filled in.
-// Only put the official payee name and an official university mailing address here: never bank, tax ID or personal details.
-export const CHECK_PAYMENT = {
-  payee: 'University of North Florida',
-  address: '1 UNF Drive\nJacksonville, FL 32224', // use \n for line breaks
-  memo: 'ITE Student Leadership Summit 2027 – your company name – sponsorship tier',
-};
+// UNF gift site ticket picker: student/professional registration and all sponsor tiers.
+export const REGISTER_URL = 'https://gift.unf.edu/event/ccec-ite-student-leadership-summit-sls-2027/e872504/register/new/select-tickets';
 
 export const sponsorPackages: SponsorPackage[] = [
   {

@@ -175,6 +175,7 @@
       background: var(--bg);
     }
     .btn-block { width: 100%; }
+    .site-header.is-scrolled .nav-actions .btn-secondary { background: var(--surface); }
     .btn-dark {
       background: var(--fg);
       color: var(--bg);
@@ -1356,20 +1357,6 @@
       height: 6px;
       background: var(--tier);
     }
-    #sponsor-notify { scroll-margin-top: 80px; }
-
-    .sponsor-form-wrap {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: var(--space-12);
-      align-items: start;
-      margin-top: var(--space-12);
-      padding-top: var(--space-12);
-      border-top: 1px solid var(--border-soft);
-    }
-    @media (max-width: 900px) {
-      .sponsor-form-wrap { grid-template-columns: 1fr; gap: var(--space-8); }
-    }
     .form-stack { display: flex; flex-direction: column; gap: var(--space-5); }
     .form-success {
       padding: var(--space-8) 0;
@@ -1456,27 +1443,6 @@
     }
 
 
-    .check-details {
-      display: grid;
-      grid-template-columns: max-content 1fr;
-      gap: var(--space-2) var(--space-4);
-      margin: var(--space-4) 0 0;
-      font-size: var(--text-base);
-    }
-    .check-details dt { color: var(--muted); }
-    .check-details dd { margin: 0; color: var(--fg); }
-
-    .sponsor-form-intro {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-    }
-    .sponsor-chapter-logo {
-      display: block;
-      width: min(240px, 100%);
-      height: auto;
-      margin-top: clamp(28px, 4vw, 48px);
-    }
     .chapter-logo-band {
       display: flex;
       justify-content: center;
