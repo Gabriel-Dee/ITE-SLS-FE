@@ -549,7 +549,7 @@ function ShowroomChapter({
                 </div>
                 <div className="log-item">
                   <h4>Arrival</h4>
-                  <p>Jacksonville International Airport (JAX) is the recommended hub. Campus shuttles run on a posted Friday–Saturday loop; rideshare drop-off is at the Student Union entrance.</p>
+                  <p>Jacksonville International Airport (JAX) is the recommended hub. Rideshare drop-off is at the Student Union entrance.</p>
                   <ul>
                     <li>UNF tour runs Friday, 3:30 – 5:00 PM</li>
                     <li>Show your registration confirmation at check-in to pick up your badge</li>
