@@ -136,6 +136,16 @@ export const triviaQuestions: TriviaQuestion[] = [
   }
 ];
 
+// Hotels near campus recommended to attendees in the Logistics section. Attendees book directly with the hotel.
+// rate: nightly rate quoted to the chapter; leave it out when there is no quote.
+export const HOTELS: { name: string; rate?: string }[] = [
+  { name: 'Hyatt Place Jacksonville / St. Johns Town Center', rate: 'From $169 a night' },
+  { name: 'Homewood Suites by Hilton Jacksonville – St. Johns Town Center', rate: 'Queen studio suite $249, king one-bedroom suite $259 a night, plus tax' },
+  { name: 'Holiday Inn Express & Suites Jacksonville – Town Center' },
+  { name: 'Hyatt Studios Jacksonville' },
+  { name: 'Hilton Garden Inn Jacksonville JTB / Deerwood Park' },
+];
+
 // UNF gift site ticket picker: student/professional registration and all sponsor tiers.
 export const REGISTER_URL = 'https://gift.unf.edu/event/ccec-ite-student-leadership-summit-sls-2027/e872504/register/new/select-tickets';
 

@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
-import { scheduleData, triviaQuestions, sponsorPackages, teamGroups, EVENT_DATES, EVENT_PHOTOS_URL, PHOTOS_FROM, REGISTER_URL } from './data';
+import { scheduleData, triviaQuestions, sponsorPackages, teamGroups, EVENT_DATES, EVENT_PHOTOS_URL, PHOTOS_FROM, REGISTER_URL, HOTELS } from './data';
 import hero800 from './assets/images/hero-group-800.webp';
 import hero1280 from './assets/images/hero-group-1280.webp';
 import hero1920 from './assets/images/hero-group-1920.webp';
@@ -537,10 +537,14 @@ function ShowroomChapter({
                 </div>
                 <div className="log-item">
                   <h4>Lodging</h4>
-                  <p>Preferred overflow lodging near campus for Friday and Saturday nights. Shuttle service between the Student Union and the host hotel is included for registered delegates.</p>
+                  <p>These hotels near campus are our recommendations. Book directly with the hotel for the nights you’ll be in Jacksonville, and plan your own ride to the Student Union.</p>
                   <ul>
-                    <li>Request the ITE SLS group rate when booking</li>
-                    <li>Check-in opens Friday at 1:30 PM</li>
+                    {HOTELS.map((h) => (
+                      <li key={h.name}>
+                        <span style={{ color: 'var(--fg)' }}>{h.name}</span>
+                        {h.rate ? <><br />{h.rate}</> : null}
+                      </li>
+                    ))}
                   </ul>
                 </div>
                 <div className="log-item">
