@@ -541,7 +541,7 @@ function ShowroomChapter({
                 </div>
                 <div className="log-item">
                   <h4>Arrival</h4>
-                  <p>Most chapters will drive in or come by rental car: set your GPS to the UNF Student Union, 1 UNF Drive, Jacksonville, FL 32224. If you take a rideshare, set your destination to the UNF Student Union. Flying in? Jacksonville International Airport (JAX) is the closest airport.</p>
+                  <p>To find the venue, set your GPS to the UNF Student Union, 1 UNF Drive, Jacksonville, FL 32224. If you take a rideshare, set your destination to the UNF Student Union. Flying in? Jacksonville International Airport (JAX) is the closest airport.</p>
                   <ul>
                     <li>UNF tour runs Friday, 3:30 – 5:00 PM</li>
                     <li>Show your registration confirmation at check-in to pick up your badge</li>
