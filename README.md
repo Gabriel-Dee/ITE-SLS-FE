@@ -27,6 +27,16 @@ npm run lint    # tsc --noEmit
 npm run build   # production build
 ```
 
+## Admin
+
+`https://ite.domains.unf.edu/admin/` is a small PHP admin (in `public/admin/`, deployed with the site). Today it manages sponsors: pick a tier, type the name, upload the logo, and the site shows it straight away, with no rebuild.
+
+**One-time setup:** open `/admin/`, type a password (12+ characters) and press "Make config line". In cPanel File Manager, create `/home/eimlycmpstk/sls-admin-config.php` (next to `public_html`, not inside it) containing that one line. Reload `/admin/` and log in. To change the password, delete that file and do this again.
+
+**Where the data lives:** `public_html/data/sponsors.json` and `public_html/uploads/sponsors/`. They exist only on the server: deploys never touch them (the upload doesn't delete), and they aren't in git, so download a copy now and then from File Manager. Until the first save there's no JSON, so the site shows the `SPONSORS` list in `src/data.ts`; after that, the JSON is the only list, so add every current sponsor in the admin.
+
+**Adding a section:** write `public/admin/<thing>.php` with a `<thing>_page($isPost)` function (copy `sponsors.php`; `lib.php` has login, CSRF, `read_json`/`write_json` and `save_image`), require it and add a `case` in `index.php`, and add a nav link in `layout()` in `lib.php`. The site reads the new `data/<thing>.json` with `fetch`, as `App.tsx` does for sponsors.
+
 ## Stack
 
 - Vite 6

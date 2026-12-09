@@ -109,6 +109,16 @@ function ShowroomChapter({
 
       const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
 
+      // Sponsors saved in the admin (/admin/) live in data/sponsors.json on the server. Until the first save
+      // that file doesn't exist, so the list built into data.ts shows instead.
+      const [sponsors, setSponsors] = useState(SPONSORS);
+      useEffect(() => {
+        fetch('data/sponsors.json', { cache: 'no-store' })
+          .then((r) => (r.ok ? r.json() : null))
+          .then((list) => { if (Array.isArray(list)) setSponsors(list); })
+          .catch(() => {});
+      }, []);
+
       const lightboxCloseRef = useRef(null);
       const lastFocusRef = useRef(null);
 
@@ -581,7 +591,7 @@ function ShowroomChapter({
                 <div key={tier} className="tier-block">
                   <p className="tier-label">{tier}</p>
                   <div className="sponsor-row">
-                    {SPONSORS.filter((s) => s.tier === tier).map((s) => {
+                    {sponsors.filter((s) => s.tier === tier).map((s) => {
                       const logo = <img className="sponsor-logo" src={s.logo} alt={s.name} loading="lazy" decoding="async" />;
                       return (
                         <div key={s.name} className="sponsor-tile">
@@ -607,7 +617,7 @@ function ShowroomChapter({
                   Download the sponsorship package (PDF)
                 </a>
                 <p className="sponsor-logo-ask">
-                  Already sponsoring? Email your logo to <a href={`mailto:${SPONSOR_EMAIL}?subject=SLS%202027%20sponsor%20logo`}>{SPONSOR_EMAIL}</a> with your company name and tier. SVG or a high-resolution PNG with a transparent background works best.
+                  Already sponsoring? Email your logo to <a href={`mailto:${SPONSOR_EMAIL}?subject=SLS%202027%20sponsor%20logo`}>{SPONSOR_EMAIL}</a> with your company name and tier. A high-resolution PNG with a transparent background works best (JPG and WebP are fine too).
                 </p>
               </div>
               <div className="package-grid">
