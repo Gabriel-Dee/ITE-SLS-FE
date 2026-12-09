@@ -20,9 +20,9 @@ const bowlSrcSet = `${bowl800} 800w, ${bowl1280} 1280w, ${bowl1920} 1920w`;
 
 // Past-summit photos until the 2027 album fills up (see EVENT_PHOTOS_URL).
 const galleryItems = [
-      { id: 'g1', thumb: tmc800, url: tmc1920, title: 'Traffic operations center tour', description: 'Past summit — delegates touring a traffic operations center and its camera video wall.' },
-      { id: 'g2', thumb: bowl800, url: bowl1920, title: 'Collegiate Traffic Bowl', description: 'Past summit — FIU, UF, and UNF teams hold up their answers during a Traffic Bowl round.' },
-      { id: 'g3', thumb: imgBowlTeams, url: imgBowlTeams, title: 'Traffic Bowl teams', description: 'Past summit — FAMU-FSU, FAU, and UF teams at their buzzer tables with delegates.' },
+      { id: 'g1', thumb: tmc800, url: tmc1920, title: 'Traffic operations center tour', description: 'Past summit: delegates touring a traffic operations center and its camera video wall.' },
+      { id: 'g2', thumb: bowl800, url: bowl1920, title: 'Collegiate Traffic Bowl', description: 'Past summit: FIU, UF, and UNF teams hold up their answers during a Traffic Bowl round.' },
+      { id: 'g3', thumb: imgBowlTeams, url: imgBowlTeams, title: 'Traffic Bowl teams', description: 'Past summit: FAMU-FSU, FAU, and UF teams at their buzzer tables with delegates.' },
     ];
 
     const shownTeamGroups = teamGroups.filter((g) => g.members.length > 0);
@@ -246,7 +246,7 @@ function ShowroomChapter({
               <button
                 type="button"
                 className="nav-brand"
-                aria-label="ITE Florida Puerto Rico District — SLS 2027, back to top"
+                aria-label="ITE Florida Puerto Rico District SLS 2027, back to top"
                 onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })}
               >
                 <img className="nav-brand-logo" src={imgDistrictLogo} alt="" width={188} height={66} />
@@ -284,7 +284,7 @@ function ShowroomChapter({
               <img
                 className="hero-logo"
                 src={imgIteUnfLogo}
-                alt="ITE University of North Florida Student Chapter — Florida Puerto Rico District"
+                alt="ITE University of North Florida Student Chapter, Florida Puerto Rico District"
                 width={220}
                 height={123}
               />
@@ -315,7 +315,7 @@ function ShowroomChapter({
               </div>
               <div className="about-band-right reveal-target">
                 <p className="about-band-copy">
-                  Past district summits have brought 100–150+ delegates together for keynotes, mentorship rounds, poster showcases, and Traffic Bowl finals — entirely student-planned. In 2027, UNF continues that tradition in Jacksonville with the same energy and a First Coast host committee.
+                  Past district summits have brought 100–150+ delegates together for keynotes, mentorship rounds, poster showcases, and Traffic Bowl finals, all planned entirely by students. In 2027, UNF continues that tradition in Jacksonville with the same energy and a First Coast host committee.
                 </p>
                 <div className="about-band-stats" aria-label="Summit highlights">
                   <div>
@@ -353,7 +353,7 @@ function ShowroomChapter({
                 >
                   Senator Joe Carlucci Ballroom, Student Union Building, University of North Florida, Jacksonville
                 </a>
-                {' '}— check-in Friday at 1:30 PM, through Saturday evening.
+                . Check-in opens Friday at 1:30 PM, and the summit runs through Saturday evening.
               </>
             }
             ctaLabel="Venue & lodging"
@@ -430,7 +430,7 @@ function ShowroomChapter({
             alt="FIU, UF, and UNF Collegiate Traffic Bowl teams hold up answer cards at their buzzer tables while a packed room of delegates watches"
             eyebrow="Saturday championship"
             title="Traffic Bowl"
-            lead="Jeopardy-style MUTCD, Green Book, and safety standards — Saturday afternoon finals."
+            lead="Jeopardy-style MUTCD, Green Book, and safety standards, with finals on Saturday afternoon."
             ctaLabel="Warm-up round"
             onCta={() => scrollTo('competitions')}
           />
@@ -440,7 +440,7 @@ function ShowroomChapter({
               <div className="section-head center reveal-target">
                 <p className="eyebrow">Practice module</p>
                 <h2 className="section-title">Warm-up round</h2>
-                <p className="section-lead">Four questions drawn from MUTCD, interchange design, signage color, and Level of Service — the same themes teams face on stage.</p>
+                <p className="section-lead">Four questions drawn from MUTCD, interchange design, signage color, and Level of Service: the same themes teams face on stage.</p>
               </div>
               <div className="trivia-card" style={{ maxWidth: 640, marginInline: 'auto', minHeight: 0 }}>
                 {!triviaStarted ? (
@@ -493,7 +493,7 @@ function ShowroomChapter({
             alt="Summit delegates gathered in a traffic operations center in front of a wall of live traffic camera feeds and maps"
             eyebrow="Professional corridor"
             title="Networking"
-            lead="Meet engineers, agency leaders, and students from across the district — Friday networking and resume reviews, plus the Saturday Career Fair."
+            lead="Meet engineers, agency leaders, and students from across the district at Friday networking and resume reviews, plus the Saturday Career Fair."
             ctaLabel="See schedule"
             onCta={() => scrollTo('schedule')}
           />
@@ -569,7 +569,7 @@ function ShowroomChapter({
               <div className="section-head center">
                 <p className="eyebrow">Supporting partners</p>
                 <h2 className="section-title">Sponsors</h2>
-                <p className="section-lead">Our 2027 sponsors will be announced here. Every tier is open — yours could be the first logo on this page.</p>
+                <p className="section-lead">Our 2027 sponsors will be announced here. Every tier is open, so yours could be the first logo on this page.</p>
               </div>
               <div className="district-support">
                 <img src={imgDistrictLogo} alt="ITE Florida Puerto Rico District" width={188} height={66} />
@@ -692,7 +692,7 @@ function ShowroomChapter({
                   <img
                     className="footer-logo"
                     src={imgIteUnfLogo}
-                    alt="ITE University of North Florida Student Chapter — Florida Puerto Rico District"
+                    alt="ITE University of North Florida Student Chapter, Florida Puerto Rico District"
                     width={280}
                     height={157}
                   />
@@ -730,7 +730,7 @@ function ShowroomChapter({
               </div>
 
               <div className="footer-bottom">
-                <p className="footer-copy">© 2027 Institute of Transportation Engineers — Florida–Puerto Rico District</p>
+                <p className="footer-copy">© 2027 Institute of Transportation Engineers, Florida–Puerto Rico District</p>
                 <div className="footer-bottom-links">
                   <button type="button" onClick={() => scrollTo('registration')}>Registration</button>
                   <button type="button" onClick={() => scrollTo('logistics')}>Venue</button>

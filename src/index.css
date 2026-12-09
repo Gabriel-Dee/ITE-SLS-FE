@@ -1,8 +1,8 @@
-/* Tesla design system + ITE SLS showroom — ported from Open Design redesign */
+/* Tesla design system + ITE SLS showroom: ported from Open Design redesign */
 @import "tailwindcss";
 
 
-    /* design-systems/tesla/tokens.css — paste verbatim */
+    /* design-systems/tesla/tokens.css: paste verbatim */
     :root {
       --bg: #ffffff;
       --surface: #f4f4f4;
@@ -127,7 +127,7 @@
       .container { padding-inline: var(--container-gutter-phone); }
     }
 
-    /* Buttons — Tesla */
+    /* Buttons: Tesla */
     .btn {
       display: inline-flex;
       align-items: center;
@@ -191,7 +191,7 @@
       .cta-row { flex-direction: column; width: 100%; max-width: 320px; }
     }
 
-    /* Nav — fixed over hero (Tesla showroom). Sticky above the photo made
+    /* Nav: fixed over hero (Tesla showroom). Sticky above the photo made
        white “over-hero” labels sit on the page canvas → invisible brand/links. */
     .site-header {
       position: fixed;
@@ -582,7 +582,7 @@
       }
     }
 
-    /* Showroom chapters — image-band photography with readable type */
+    /* Showroom chapters: image-band photography with readable type */
     .showroom-chapter {
       position: relative;
       display: flex;
@@ -662,7 +662,7 @@
       .showroom-title { font-size: var(--text-3xl); }
     }
 
-    /* Restrained scroll reveal — transform + opacity only */
+    /* Restrained scroll reveal: transform + opacity only */
     .reveal-target {
       opacity: 0;
       transform: translateY(18px);
@@ -1024,7 +1024,7 @@
       font-weight: 500;
     }
 
-    /* Category cards — gallery */
+    /* Category cards: gallery */
     .cat-grid {
       display: grid;
       grid-template-columns: 1.4fr 1fr;
@@ -1479,7 +1479,7 @@
       height: auto;
     }
 
-    /* Footer — Osprey Blue band, three-tier layout */
+    /* Footer: Osprey Blue band, three-tier layout */
     .site-footer {
       background: var(--osprey-blue);
       color: #ffffff;
