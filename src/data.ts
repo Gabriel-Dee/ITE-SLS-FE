@@ -1,4 +1,4 @@
-import { ScheduleItem, TriviaQuestion, SponsorPackage, TeamGroup } from './types';
+import { ScheduleItem, TriviaQuestion, SponsorPackage, SponsorTier, TeamGroup } from './types';
 import imgSando from './assets/images/team-thobias-sando.webp';
 import imgManjunatha from './assets/images/team-pruthvi-manjunatha.webp';
 import imgGabriel from './assets/images/team-gabriel-minzemalulu.webp';
@@ -13,6 +13,7 @@ import imgProtik from './assets/images/team-protik-saha-palash.webp';
 import imgSamuel from './assets/images/team-samuel-nye.webp';
 import imgAdrian from './assets/images/team-adrian-figueroa.webp';
 import imgAbduel from './assets/images/team-abduel-mfangavo.webp';
+import logoViaPlanning from './assets/images/sponsors/via-planning.png';
 
 // Also update DAYS labels in App.tsx and PHOTOS_FROM below if this changes.
 export const EVENT_DATES = 'February 12–13, 2027';
@@ -151,22 +152,18 @@ export const HOTELS: { name: string; address: string; url: string; rate?: number
     url: 'https://www.hilton.com/en/hotels/jaxhwhw-homewood-suites-jacksonville-south-st-johns-ctr/',
     rate: 249,
   },
-  {
-    name: 'Holiday Inn Express & Suites Jacksonville – Town Center',
-    address: '10573 Brightman Blvd, Jacksonville, FL 32246',
-    url: 'https://www.ihg.com/holidayinnexpress/hotels/us/en/jacksonville/jaxgh/hoteldetail',
-  },
-  {
-    name: 'Hyatt Studios Jacksonville / St. Johns Town Center',
-    address: '11565 Village Crossing Dr, Jacksonville, FL 32256',
-    url: 'https://www.hyatt.com/hyatt-studios/en-US/jaxst-hyatt-studios-jacksonville-st-johns-town-center',
-  },
-  {
-    name: 'Hilton Garden Inn Jacksonville JTB / Deerwood Park',
-    address: '9745 Gate Pkwy N, Jacksonville, FL 32246',
-    url: 'https://www.hilton.com/en/hotels/jaxdpgi-hilton-garden-inn-jacksonville-jtb-deerwood-park/',
-  },
 ];
+
+// Confirmed sponsors, shown in the Sponsors section under their tier.
+// To add one: drop the logo in src/assets/images/sponsors/, import it at the top, add a line.
+// url is optional; with it the logo links to the sponsor's site.
+
+export const SPONSORS: { name: string; tier: SponsorTier; logo: string; url?: string }[] = [
+  { name: 'Via Planning, Inc.', tier: 'Bronze', logo: logoViaPlanning },
+];
+
+// Where sponsors send their logo after paying.
+export const SPONSOR_EMAIL = 'unf.ite@unf.edu';
 
 // UNF gift site ticket picker: student/professional registration and all sponsor tiers.
 export const REGISTER_URL = 'https://gift.unf.edu/event/ccec-ite-student-leadership-summit-sls-2027/e872504/register/new/select-tickets';

@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
-import { scheduleData, triviaQuestions, sponsorPackages, teamGroups, EVENT_DATES, EVENT_PHOTOS_URL, PHOTOS_FROM, REGISTER_URL, HOTELS } from './data';
+import { scheduleData, triviaQuestions, sponsorPackages, teamGroups, EVENT_DATES, EVENT_PHOTOS_URL, PHOTOS_FROM, REGISTER_URL, HOTELS, SPONSORS, SPONSOR_EMAIL } from './data';
 import hero800 from './assets/images/hero-group-800.webp';
 import hero1280 from './assets/images/hero-group-1280.webp';
 import hero1920 from './assets/images/hero-group-1920.webp';
@@ -538,6 +538,18 @@ function ShowroomChapter({
                 <div className="log-item">
                   <h4>Lodging</h4>
                   <p>We recommend the hotels below, all a short drive from campus. Book directly with the hotel for the nights you’ll be in Jacksonville, and plan your own ride to the Student Union.</p>
+                  <div className="hotel-list">
+                    {HOTELS.map((h) => (
+                      <article key={h.name} className="hotel-card">
+                        <h5 className="hotel-name">{h.name}</h5>
+                        <p className="hotel-address">{h.address}</p>
+                        <p className="hotel-rate">{h.rate ? `From $${h.rate} a night, plus tax` : 'See current rates on the hotel’s site'}</p>
+                        <a className="btn btn-dark btn-block hotel-book" href={h.url} target="_blank" rel="noopener noreferrer" aria-label={`Book ${h.name} (opens in a new tab)`}>
+                          Book this hotel
+                        </a>
+                      </article>
+                    ))}
+                  </div>
                 </div>
                 <div className="log-item">
                   <h4>Arrival</h4>
@@ -548,19 +560,6 @@ function ShowroomChapter({
                   </ul>
                 </div>
               </div>
-              <h3 className="hotels-title">Recommended hotels</h3>
-              <div className="hotel-grid">
-                {HOTELS.map((h) => (
-                  <article key={h.name} className="hotel-card">
-                    <h4 className="hotel-name">{h.name}</h4>
-                    <p className="hotel-address">{h.address}</p>
-                    <p className="hotel-rate">{h.rate ? `From $${h.rate} a night, plus tax` : 'See current rates on the hotel’s site'}</p>
-                    <a className="btn btn-dark btn-block hotel-book" href={h.url} target="_blank" rel="noopener noreferrer" aria-label={`Book ${h.name} (opens in a new tab)`}>
-                      Book this hotel
-                    </a>
-                  </article>
-                ))}
-              </div>
             </div>
           </section>
 
@@ -569,7 +568,7 @@ function ShowroomChapter({
               <div className="section-head center">
                 <p className="eyebrow">Supporting partners</p>
                 <h2 className="section-title">Sponsors</h2>
-                <p className="section-lead">Our 2027 sponsors will be announced here. Every tier is open, so yours could be the first logo on this page.</p>
+                <p className="section-lead">Thank you to the sponsors who make SLS 2027 possible. Every tier is still open.</p>
               </div>
               <div className="district-support">
                 <img src={imgDistrictLogo} alt="ITE Florida Puerto Rico District" width={188} height={66} />
@@ -582,6 +581,14 @@ function ShowroomChapter({
                 <div key={tier} className="tier-block">
                   <p className="tier-label">{tier}</p>
                   <div className="sponsor-row">
+                    {SPONSORS.filter((s) => s.tier === tier).map((s) => {
+                      const logo = <img className="sponsor-logo" src={s.logo} alt={s.name} loading="lazy" decoding="async" />;
+                      return (
+                        <div key={s.name} className="sponsor-tile">
+                          {s.url ? <a href={s.url} target="_blank" rel="noopener noreferrer">{logo}</a> : logo}
+                        </div>
+                      );
+                    })}
                     <div className="sponsor-tile sponsor-tile-empty">
                       <div className="sponsor-name">Your logo here</div>
                       <a className="sponsor-ind sponsor-link" href={REGISTER_URL} target="_blank" rel="noopener noreferrer">
@@ -599,6 +606,9 @@ function ShowroomChapter({
                 <a className="btn btn-dark" style={{ marginTop: 24 }} href={sponsorshipPackagePdf} download="ITE-SLS-2027-Sponsorship-Package.pdf">
                   Download the sponsorship package (PDF)
                 </a>
+                <p className="sponsor-logo-ask">
+                  Already sponsoring? Email your logo to <a href={`mailto:${SPONSOR_EMAIL}?subject=SLS%202027%20sponsor%20logo`}>{SPONSOR_EMAIL}</a> with your company name and tier. SVG or a high-resolution PNG with a transparent background works best.
+                </p>
               </div>
               <div className="package-grid">
                 {sponsorPackages.map((p) => (
@@ -626,7 +636,7 @@ function ShowroomChapter({
               </div>
               <div className="badge-done">
                 <p style={{ fontSize: 'var(--text-2xl)', fontWeight: 500, margin: '0 0 16px' }}>Save the date: {EVENT_DATES}</p>
-                <p style={{ color: 'var(--fg-2)' }}>Student registration is $20 and professional registration is $120. Sponsors can buy any tier on the same page.</p>
+                <p style={{ color: 'var(--fg-2)' }}>Student registration is $20 and professional registration is $120. Sponsors can buy any tier on the same page, then email their logo to {SPONSOR_EMAIL}.</p>
                 <a className="btn btn-primary" style={{ marginTop: 24 }} href={REGISTER_URL} target="_blank" rel="noopener noreferrer">Register now</a>
               </div>
             </div>
