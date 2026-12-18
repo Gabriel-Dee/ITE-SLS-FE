@@ -18,7 +18,10 @@ const TIER_COLORS = ['Diamond' => '#1c3f6e', 'Gold' => '#b5893b', 'Silver' => '#
 const NAV = [
     'overview' => ['Overview', 'M3 13h8V3H3zm0 8h8v-6H3zm10 0h8V11h-8zm0-18v6h8V3z'],
     'sponsors' => ['Sponsors', 'M12 2 15 8.5l7 .9-5.1 4.8 1.3 6.9L12 17.8 5.8 21.1l1.3-6.9L2 9.4l7-.9z'],
+    'tickets' => ['Tickets', 'M2 6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v3a3 3 0 0 0 0 6v3a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-3a3 3 0 0 0 0-6zm11 1h-2v2h2zm0 4h-2v2h2zm0 4h-2v2h2z'],
 ];
+
+date_default_timezone_set('America/New_York'); // ticket check-in times, sponsor dates
 
 function h($s) { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
 function money($n) { return '$' . number_format($n); }

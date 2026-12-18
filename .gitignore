@@ -8,3 +8,7 @@ logs/
 .deploy-port
 .env*
 !.env.example
+
+# Admin ticket list when testing locally (on the server it sits outside public_html)
+/sls-tickets.json
+/sls-admin-config.php

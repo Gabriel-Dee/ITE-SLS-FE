@@ -5,6 +5,7 @@ define('SLS_ADMIN', true);
 require __DIR__ . '/lib.php';
 require __DIR__ . '/sponsors.php';
 require __DIR__ . '/overview.php';
+require __DIR__ . '/tickets.php';
 
 start_session();
 $action = $_GET['action'] ?? '';
@@ -27,10 +28,12 @@ if (empty(config()['password_hash'])) {
 }
 
 if (!logged_in()) {
+    // A scanned ticket QR lands here when the volunteer isn't logged in yet: go back to it after login.
+    if ($action === 'checkin' && !$isPost) $_SESSION['after_login'] = 'index.php?action=checkin&t=' . clean_id($_GET['t'] ?? '');
     $err = '';
     if ($isPost && $action === 'login') {
         check_csrf();
-        if (try_login($_POST['password'] ?? '')) { header('Location: index.php'); exit; }
+        if (try_login($_POST['password'] ?? '')) { header('Location: ' . ($_SESSION['after_login'] ?? 'index.php')); unset($_SESSION['after_login']); exit; }
         $err = '<div class="msg err">Wrong password.</div>';
     }
     layout('Log in', '<h1 class="auth-title">Log in</h1><p class="muted">Manage sponsors and site content.</p>' . $err
@@ -50,6 +53,12 @@ switch ($action) {
         exit;
     case 'sponsors':
         sponsors_page($isPost);
+        break;
+    case 'tickets':
+        tickets_page($isPost);
+        break;
+    case 'checkin':
+        checkin_page($isPost);
         break;
     // New sections go here, e.g. case 'schedule': schedule_page($isPost); break;
     default:
