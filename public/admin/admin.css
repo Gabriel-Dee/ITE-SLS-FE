@@ -43,7 +43,7 @@ h1, h2 { color: var(--fg); font-weight: 500; line-height: 1.2; }
 
 /* Forms */
 label { display: block; margin: 16px 0 6px; font-size: 13px; font-weight: 500; color: var(--fg); }
-input[type=text], input[type=url], input[type=password], select {
+input[type=text], input[type=url], input[type=email], input[type=password], select {
   width: 100%; min-height: 40px; padding: 8px 12px; font: inherit; color: var(--fg);
   background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm);
 }
