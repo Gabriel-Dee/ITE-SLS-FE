@@ -159,37 +159,38 @@ function checkin_page($isPost) {
         exit;
     }
 
+    // Everyone is listed A to Z; the box filters as you type (checkin.js). A scanned code (?t=) pre-fills the box.
     $q = trim($_GET['q'] ?? $_GET['t'] ?? '');
-    $id = clean_id($q);
     $tickets = read_tickets();
-    $search = '<form method="get" action="index.php" class="panel panel-body checkin-search"><input type="hidden" name="action" value="checkin">'
-        . '<label for="q">Name or ticket code</label><div class="search-row"><input type="search" id="q" name="q" value="' . h($q) . '" autocomplete="off" autocapitalize="words" placeholder="Jane Doe or 1234 5678">'
-        . '<button class="btn">Search</button></div><p class="hint">Or scan the ticket QR with the iPad camera.</p></form>';
-
-    // An 8-digit code, or a name (or part of one, or their university or company).
-    $matches = [];
-    if (strlen($id) === 8) {
-        $i = find_ticket($tickets, $id);
-        if ($i >= 0) $matches[] = $tickets[$i];
-    } elseif ($q !== '') {
-        foreach ($tickets as $t) if (mb_stripos($t['name'] . ' ' . $t['org'], $q) !== false) $matches[] = $t;
-        usort($matches, fn($a, $b) => strcasecmp($a['name'], $b['name']));
-    }
+    usort($tickets, fn($a, $b) => strcasecmp($a['name'], $b['name']));
+    $search = '<form method="get" action="index.php" class="panel panel-body checkin-search" role="search"><input type="hidden" name="action" value="checkin">'
+        . '<label for="q">Name or ticket code</label><div class="search-row">'
+        . '<input type="search" id="q" name="q" value="' . h($q) . '" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Start typing a name, or 1234 5678">'
+        . '<button type="button" class="btn" id="scan-btn">' . icon('M3 3h7v7H3zm2 2v3h3V5zm9-2h7v7h-7zm2 2v3h3V5zM3 14h7v7H3zm2 2v3h3v-3zm9-2h3v3h-3zm4 0h3v3h-3zm-4 4h3v3h-3zm4 0h3v3h-3z') . 'Scan ticket</button></div>'
+        . '<p class="hint">The list narrows as you type. Scan opens the camera; point it at the QR on the ticket.</p></form>';
 
     $rows = '';
-    foreach (array_slice($matches, 0, 30) as $t) {
+    $in = 0;
+    foreach ($tickets as $t) {
+        if ($t['checked_in'] !== '') $in++;
         $action = $t['checked_in']
             ? '<span class="muted">Checked in ' . h($t['checked_in']) . '</span>'
             : '<form method="post" action="index.php?action=checkin">' . csrf_field() . '<input type="hidden" name="id" value="' . h($t['id']) . '"><button class="btn">Check in</button></form>';
-        $rows .= '<tr><td class="strong" style="font-size:18px">' . h($t['name']) . '</td><td>' . type_badge($t['type']) . '</td>'
+        $rows .= '<tr data-find="' . h(mb_strtolower($t['name'] . ' ' . $t['org'] . ' ' . $t['id'])) . '"' . ($t['checked_in'] ? ' class="is-done"' : '') . '>'
+            . '<td class="strong" style="font-size:18px;white-space:normal">' . h($t['name']) . '</td><td>' . type_badge($t['type']) . '</td>'
             . '<td class="muted" style="white-space:normal">' . h($t['org']) . '</td><td class="muted" style="font-family:ui-monospace,Menlo,monospace">' . h(ticket_code($t['id'])) . '</td>'
             . '<td class="right">' . $action . '</td></tr>';
     }
-    $in = count(array_filter($tickets, fn($t) => $t['checked_in'] !== ''));
-    $results = $q === '' ? ''
-        : ($rows
-            ? '<section class="panel"><div class="panel-head"><h2>' . count($matches) . ' found</h2></div><div class="table-wrap"><table><tbody>' . $rows . '</tbody></table></div></section>'
-            : '<div class="msg err" role="status">No ticket matches "' . h($q) . '". Check the spelling, or try part of the name.</div>');
+    $list = $rows
+        ? '<section class="panel"><div class="table-wrap"><table><tbody id="checkin-list">' . $rows . '</tbody></table></div>'
+          . '<p class="empty muted" id="no-match" hidden>No ticket matches that. Check the spelling, or try part of the name.</p></section>'
+        : '<div class="empty"><p class="strong">No tickets yet</p><p class="muted">Tickets made in Tickets show up here for check-in.</p></div>';
 
-    layout('Check-in', take_flash() . $search . $results, 'checkin', '<span class="muted">' . $in . ' of ' . count($tickets) . ' checked in</span>');
+    $scanner = '<dialog id="scan-dialog" class="modal" aria-labelledby="scan-title"><div class="modal-head"><h2 id="scan-title">Scan a ticket</h2>'
+        . '<button type="button" class="icon-btn" data-close aria-label="Close">×</button></div>'
+        . '<div class="modal-body"><video id="scan-video" class="scan-video" playsinline muted></video><p class="hint" id="scan-note">Starting the camera…</p></div></dialog>';
+
+    layout('Check-in', take_flash() . $search . $list . $scanner
+        . '<script src="checkin.js?v=' . @filemtime(__DIR__ . '/checkin.js') . '"></script>',
+        'checkin', '<span class="muted">' . $in . ' of ' . count($tickets) . ' checked in</span>');
 }
