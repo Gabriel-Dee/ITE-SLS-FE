@@ -49,6 +49,8 @@ input[type=text], input[type=url], input[type=password], select {
 }
 input[type=file] { font: inherit; font-size: 13px; }
 .hint { margin-top: 6px; font-size: 13px; color: var(--muted); }
+.hint.err { color: var(--danger); }
+.logo-preview { display: block; max-width: 100%; max-height: 120px; margin-top: 12px; padding: 12px; background: var(--surface); }
 code { font: 13px/1.5 ui-monospace, "SF Mono", Menlo, monospace; background: var(--surface); padding: 2px 4px; word-break: break-all; }
 
 .msg { padding: 12px 16px; margin-bottom: 24px; background: #e8f5ec; border-left: 3px solid var(--success); color: var(--fg); }
@@ -123,7 +125,22 @@ code { font: 13px/1.5 ui-monospace, "SF Mono", Menlo, monospace; background: var
 .table-wrap { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; }
 th { text-align: left; font-size: 12px; font-weight: 700; color: var(--muted); padding: 12px 20px; background: #fafafa; border-bottom: 1px solid var(--border-soft); white-space: nowrap; }
-td { padding: 12px 20px; border-bottom: 1px solid var(--border-soft); vertical-align: middle; }
+td { padding: 12px 20px; border-bottom: 1px solid var(--border-soft); vertical-align: middle; white-space: nowrap; }
+td.strong { white-space: normal; min-width: 140px; }
+@media (max-width: 1200px) {
+  th, td { padding-left: 10px; padding-right: 10px; }
+  .logo-thumb { width: 88px; height: 36px; }
+}
+/* Phones: each row becomes a stacked card (logo, name, then tier, amount, site, date, remove) */
+@media (max-width: 640px) {
+  thead { display: none; }
+  table, tbody, td { display: block; }
+  tr { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 14px 16px; border-bottom: 1px solid var(--border-soft); }
+  tbody tr:last-child { border-bottom: 0; }
+  td { padding: 0; border: 0; }
+  td:first-child, td.strong { flex-basis: 100%; min-width: 0; }
+  td.right { margin-left: auto; }
+}
 tbody tr:last-child td { border-bottom: 0; }
 tbody tr:hover { background: #fafafa; }
 .logo-thumb { display: block; width: 120px; height: 44px; object-fit: contain; object-position: left center; }
@@ -143,7 +160,7 @@ tbody tr:hover { background: #fafafa; }
 
 /* Small screens: sidebar becomes a top bar */
 @media (max-width: 800px) {
-  .shell { grid-template-columns: 1fr; }
+  .shell { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
   .side { position: static; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px; }
   .brand { border: 0; margin: 0; padding: 0 8px 0 0; }
   .brand img { width: 40px; }

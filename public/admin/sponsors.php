@@ -62,7 +62,7 @@ function sponsors_page($isPost) {
     }
     $table = $rows
         ? '<div class="table-wrap"><table><thead><tr><th>Logo</th><th>Company</th><th>Tier</th><th>Amount</th><th>Website</th><th>Added</th><th></th></tr></thead><tbody>' . $rows . '</tbody></table></div>'
-        : '<div class="empty"><p class="strong">No sponsors saved yet</p><p class="muted">Until the first one is saved, the site shows the list built into the code. Your first save replaces it, so add every current sponsor here.</p>'
+        : '<div class="empty"><p class="strong">No sponsors saved yet</p><p class="muted">Sponsors you add here appear on the site straight away, under their tier.</p>'
           . '<button type="button" class="btn" data-open="add-dialog">Add the first sponsor</button></div>';
 
     $options = '';
@@ -75,8 +75,9 @@ function sponsors_page($isPost) {
         . '<label for="tier">Tier</label><select id="tier" name="tier" required><option value="">Choose a tier</option>' . $options . '</select>'
         . '<label for="name">Company name</label><input type="text" id="name" name="name" required maxlength="100" autocomplete="off">'
         . '<label for="url">Website <span class="muted">(optional)</span></label><input type="url" id="url" name="url" placeholder="https://">'
-        . '<label for="logo">Logo</label><input type="file" id="logo" name="logo" required accept="image/png,image/jpeg,image/webp">'
-        . '<p class="hint">PNG, JPG or WebP, up to 2 MB. A transparent PNG looks best.</p></div>'
+        . '<label for="logo">Logo</label><input type="file" id="logo" name="logo" required accept="image/png,image/jpeg,image/webp,application/pdf">'
+        . '<p class="hint" id="logo-note">PNG, JPG or WebP up to 2 MB, or a PDF (turned into a PNG for you). A transparent background looks best.</p>'
+        . '<img id="logo-preview" class="logo-preview" alt="Logo preview" hidden></div>'
         . '<div class="modal-foot"><button type="button" class="btn btn-ghost" data-close>Cancel</button><button class="btn">Add sponsor</button></div>'
         . '</form></dialog>';
 
@@ -97,7 +98,7 @@ document.querySelectorAll("[data-remove]").forEach(b => b.onclick = () => {
   document.getElementById("remove-dialog").showModal();
 });
 ' . ($reopen ? 'document.getElementById("add-dialog").showModal();' : '') . '
-</script>';
+</script><script type="module" src="logo-input.js?v=' . @filemtime(__DIR__ . '/logo-input.js') . '"></script>';
 
     $count = count($sponsors);
     layout('Sponsors',

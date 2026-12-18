@@ -60,7 +60,7 @@ function overview_page() {
     $recent = '<section class="panel"><div class="panel-head"><h2>Recent sponsors</h2><a href="index.php?action=sponsors">View all</a></div>'
         . ($rows
             ? '<div class="table-wrap"><table><thead><tr><th>Logo</th><th>Company</th><th>Tier</th><th>Amount</th><th>Added</th></tr></thead><tbody>' . $rows . '</tbody></table></div>'
-            : '<div class="empty"><p class="strong">No sponsors saved yet</p><p class="muted">The site is showing the list built into the code until you add sponsors here.</p>'
+            : '<div class="empty"><p class="strong">No sponsors saved yet</p><p class="muted">Sponsors you add here appear on the site straight away.</p>'
               . '<a class="btn" href="index.php?action=sponsors">Go to Sponsors</a></div>')
         . '</section>';
 

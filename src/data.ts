@@ -13,7 +13,6 @@ import imgProtik from './assets/images/team-protik-saha-palash.webp';
 import imgSamuel from './assets/images/team-samuel-nye.webp';
 import imgAdrian from './assets/images/team-adrian-figueroa.webp';
 import imgAbduel from './assets/images/team-abduel-mfangavo.webp';
-import logoViaPlanning from './assets/images/sponsors/via-planning.png';
 
 // Also update DAYS labels in App.tsx and PHOTOS_FROM below if this changes.
 export const EVENT_DATES = 'February 12–13, 2027';
@@ -154,13 +153,10 @@ export const HOTELS: { name: string; address: string; url: string; rate?: number
   },
 ];
 
-// Confirmed sponsors, shown in the Sponsors section under their tier.
-// To add one: drop the logo in src/assets/images/sponsors/, import it at the top, add a line.
-// url is optional; with it the logo links to the sponsor's site.
+// Sponsors are managed in the admin (/admin/), which saves data/sponsors.json on the server; App.tsx loads it.
+// This empty list is only the type and the starting value before that file loads.
 
-export const SPONSORS: { name: string; tier: SponsorTier; logo: string; url?: string }[] = [
-  { name: 'Via Planning, Inc.', tier: 'Bronze', logo: logoViaPlanning },
-];
+export const SPONSORS: { name: string; tier: SponsorTier; logo: string; url?: string }[] = [];
 
 // Where sponsors send their logo after paying.
 export const SPONSOR_EMAIL = 'unf.ite@unf.edu';

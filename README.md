@@ -33,7 +33,7 @@ npm run build   # production build
 
 **One-time setup:** open `/admin/`, type a password (12+ characters) and press "Make config line". In cPanel File Manager, create `/home/eimlycmpstk/sls-admin-config.php` (next to `public_html`, not inside it) containing that one line. Reload `/admin/` and log in. To change the password, delete that file and do this again.
 
-**Where the data lives:** `public_html/data/sponsors.json` and `public_html/uploads/sponsors/`. They exist only on the server: deploys never touch them (the upload doesn't delete), and they aren't in git, so download a copy now and then from File Manager. Until the first save there's no JSON, so the site shows the `SPONSORS` list in `src/data.ts`; after that, the JSON is the only list, so add every current sponsor in the admin.
+**Where the data lives:** `public_html/data/sponsors.json` and `public_html/uploads/sponsors/`. They exist only on the server: deploys never touch them (the upload doesn't delete), and they aren't in git, so download a copy now and then from File Manager. The admin is the only list of sponsors: the site shows none until that file exists. Logos can be PNG, JPG, WebP, or a PDF, which the admin turns into a PNG in the browser before uploading.
 
 The admin opens on an **Overview** dashboard (sponsor count, dollars committed, charts by tier, recent sponsors); **Sponsors** lists them in a table, with adding and removing in pop-ups. Styles are in `public/admin/admin.css`, using the site's colors. Tier prices and colors are repeated in `lib.php`, so change them there too if they change in `src/data.ts`.
 

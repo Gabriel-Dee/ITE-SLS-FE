@@ -109,8 +109,7 @@ function ShowroomChapter({
 
       const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
 
-      // Sponsors saved in the admin (/admin/) live in data/sponsors.json on the server. Until the first save
-      // that file doesn't exist, so the list built into data.ts shows instead.
+      // Sponsors saved in the admin (/admin/) live in data/sponsors.json on the server.
       const [sponsors, setSponsors] = useState(SPONSORS);
       useEffect(() => {
         fetch('data/sponsors.json', { cache: 'no-store' })
