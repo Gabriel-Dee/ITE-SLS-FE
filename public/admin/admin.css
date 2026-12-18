@@ -76,16 +76,16 @@ code { font: 13px/1.5 ui-monospace, "SF Mono", Menlo, monospace; background: var
   background: none; border: 0; width: 100%; cursor: pointer; text-align: left;
 }
 .side-nav a:hover, .side-foot a:hover, .side-btn:hover { background: rgba(255,255,255,.08); color: #fff; }
-.side-nav a.active { background: rgba(255,255,255,.12); color: #fff; box-shadow: inset 3px 0 0 var(--aqua); }
+.side-nav a.active { background: rgba(255,255,255,.12); color: #fff; }
 .side-foot { margin-top: auto; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.12); }
 
 .main { min-width: 0; }
 .top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 32px; background: var(--bg); border-bottom: 1px solid var(--border-soft); }
 .top h1 { font-size: 24px; }
-.content { padding: 32px; max-width: 1200px; }
+.content { padding: 32px; }
 
 /* Cards */
-.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 16px; margin-bottom: 24px; }
 .card { background: var(--bg); border: 1px solid var(--border-soft); padding: 20px; }
 .card-label { font-size: 13px; font-weight: 700; color: var(--muted); }
 .card-value { margin: 8px 0 4px; font-size: 32px; font-weight: 500; color: var(--fg); line-height: 1.1; overflow-wrap: anywhere; }
@@ -93,7 +93,7 @@ code { font: 13px/1.5 ui-monospace, "SF Mono", Menlo, monospace; background: var
 .card-sub { font-size: 13px; color: var(--muted); }
 
 /* Panels */
-.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; margin-bottom: 24px; }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 16px; margin-bottom: 24px; }
 .panel { background: var(--bg); border: 1px solid var(--border-soft); margin-bottom: 24px; }
 .grid-2 .panel { margin-bottom: 0; }
 .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--border-soft); }
@@ -151,5 +151,8 @@ tbody tr:hover { background: #fafafa; }
   .side-foot { margin: 0 0 0 auto; padding: 0; border: 0; display: flex; }
   .side-foot a, .side-btn { width: auto; }
   .top, .content { padding-left: 16px; padding-right: 16px; }
+  .content { padding-top: 16px; }
+  .cards, .grid-2 { gap: 12px; margin-bottom: 16px; }
+  .card-value { font-size: 28px; }
   .top { flex-wrap: wrap; }
 }
