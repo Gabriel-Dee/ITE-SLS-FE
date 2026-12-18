@@ -4,6 +4,7 @@
 define('SLS_ADMIN', true);
 require __DIR__ . '/lib.php';
 require __DIR__ . '/sponsors.php';
+require __DIR__ . '/overview.php';
 
 start_session();
 $action = $_GET['action'] ?? '';
@@ -19,9 +20,9 @@ if (empty(config()['password_hash'])) {
     } elseif ($isPost) {
         $out = '<div class="msg err">Use at least 12 characters.</div>';
     }
-    layout('Set up', '<div class="card"><h2>Set the admin password</h2>' . $out
+    layout('Set up', '<h1 class="auth-title">Set the admin password</h1>' . $out
         . '<form method="post"><label for="p">New password (12+ characters)</label><input type="password" id="p" name="password" required minlength="12" autocomplete="new-password">'
-        . '<button>Make config line</button></form></div>');
+        . '<button class="btn btn-block">Make config line</button></form>');
     exit;
 }
 
@@ -32,10 +33,10 @@ if (!logged_in()) {
         if (try_login($_POST['password'] ?? '')) { header('Location: index.php'); exit; }
         $err = '<div class="msg err">Wrong password.</div>';
     }
-    layout('Log in', '<div class="card"><h2>Log in</h2>' . $err
+    layout('Log in', '<h1 class="auth-title">Log in</h1><p class="muted">Manage sponsors and site content.</p>' . $err
         . '<form method="post" action="index.php?action=login">' . csrf_field()
         . '<label for="p">Password</label><input type="password" id="p" name="password" required autofocus autocomplete="current-password">'
-        . '<button>Log in</button></form></div>');
+        . '<button class="btn btn-block">Log in</button></form>');
     exit;
 }
 
@@ -47,7 +48,10 @@ switch ($action) {
         session_destroy();
         header('Location: index.php');
         exit;
+    case 'sponsors':
+        sponsors_page($isPost);
+        break;
     // New sections go here, e.g. case 'schedule': schedule_page($isPost); break;
     default:
-        sponsors_page($isPost);
+        overview_page();
 }

@@ -35,7 +35,9 @@ npm run build   # production build
 
 **Where the data lives:** `public_html/data/sponsors.json` and `public_html/uploads/sponsors/`. They exist only on the server: deploys never touch them (the upload doesn't delete), and they aren't in git, so download a copy now and then from File Manager. Until the first save there's no JSON, so the site shows the `SPONSORS` list in `src/data.ts`; after that, the JSON is the only list, so add every current sponsor in the admin.
 
-**Adding a section:** write `public/admin/<thing>.php` with a `<thing>_page($isPost)` function (copy `sponsors.php`; `lib.php` has login, CSRF, `read_json`/`write_json` and `save_image`), require it and add a `case` in `index.php`, and add a nav link in `layout()` in `lib.php`. The site reads the new `data/<thing>.json` with `fetch`, as `App.tsx` does for sponsors.
+The admin opens on an **Overview** dashboard (sponsor count, dollars committed, charts by tier, recent sponsors); **Sponsors** lists them in a table, with adding and removing in pop-ups. Styles are in `public/admin/admin.css`, using the site's colors. Tier prices and colors are repeated in `lib.php`, so change them there too if they change in `src/data.ts`.
+
+**Adding a section:** write `public/admin/<thing>.php` with a `<thing>_page($isPost)` function (copy `sponsors.php`; `lib.php` has login, CSRF, flash messages, `read_json`/`write_json` and `save_image`), require it and add a `case` in `index.php`, and add an entry to `NAV` in `lib.php` for the sidebar. The site reads the new `data/<thing>.json` with `fetch`, as `App.tsx` does for sponsors.
 
 ## Stack
 

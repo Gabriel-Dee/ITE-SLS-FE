@@ -1,6 +1,6 @@
 <?php
-// Shared helpers for the SLS admin: login, CSRF, JSON storage, page layout.
-// New admin sections: add a file like sponsors.php, a case in index.php and a nav link in layout().
+// Shared helpers for the SLS admin: login, CSRF, JSON storage, flash messages, page layout.
+// New admin sections: add a file like sponsors.php, a case in index.php and an entry in NAV below.
 if (!defined('SLS_ADMIN')) { http_response_code(404); exit; }
 
 // Site root (public_html). Everything the admin writes lives in data/ and uploads/, which the
@@ -8,9 +8,20 @@ if (!defined('SLS_ADMIN')) { http_response_code(404); exit; }
 const SITE_ROOT = __DIR__ . '/..';
 // Config sits outside public_html so it can never be downloaded: /home/<user>/sls-admin-config.php
 define('CONFIG_FILE', getenv('SLS_ADMIN_CONFIG') ?: dirname(__DIR__, 2) . '/sls-admin-config.php');
+
+// Same prices and colors as sponsorPackages in src/data.ts and .package-* in src/index.css; change both together.
 const TIERS = ['Diamond', 'Gold', 'Silver', 'Bronze'];
+const TIER_PRICES = ['Diamond' => 2000, 'Gold' => 1500, 'Silver' => 1000, 'Bronze' => 500];
+const TIER_COLORS = ['Diamond' => '#1c3f6e', 'Gold' => '#b5893b', 'Silver' => '#6b7280', 'Bronze' => '#94572f'];
+
+// Sidebar menu: action => [label, icon path (24x24 viewBox)].
+const NAV = [
+    'overview' => ['Overview', 'M3 13h8V3H3zm0 8h8v-6H3zm10 0h8V11h-8zm0-18v6h8V3z'],
+    'sponsors' => ['Sponsors', 'M12 2 15 8.5l7 .9-5.1 4.8 1.3 6.9L12 17.8 5.8 21.1l1.3-6.9L2 9.4l7-.9z'],
+];
 
 function h($s) { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
+function money($n) { return '$' . number_format($n); }
 
 function config() {
     static $c = null;
@@ -56,6 +67,15 @@ function check_csrf() {
         http_response_code(400);
         exit('Form expired. Go back, reload the page and try again.');
     }
+}
+
+// One message shown on the next page load, after a post-redirect-get.
+function flash($kind, $text) { $_SESSION['flash'] = [$kind, $text]; }
+function take_flash() {
+    if (empty($_SESSION['flash'])) return '';
+    [$kind, $text] = $_SESSION['flash'];
+    unset($_SESSION['flash']);
+    return '<div class="msg' . ($kind === 'err' ? ' err' : '') . '" role="status">' . h($text) . '</div>';
 }
 
 // JSON lists in data/. Writes go to a temp file and are renamed into place, so the site never reads half a file.
@@ -104,31 +124,38 @@ function delete_upload($path) {
     if (preg_match('#^uploads/[a-z0-9-]+/[a-z0-9-]+\.(png|jpg|webp)$#', $path)) @unlink(SITE_ROOT . '/' . $path);
 }
 
-function layout($title, $body) {
-    $nav = logged_in()
-        ? '<nav><a href="index.php">Sponsors</a><a href="../" target="_blank" rel="noopener">View site</a>'
-          . '<form method="post" action="index.php?action=logout">' . csrf_field() . '<button class="link">Log out</button></form></nav>'
-        : '';
-    echo '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
-        . '<meta name="robots" content="noindex"><title>' . h($title) . ' · SLS 2027 admin</title><style>
-body{font:16px/1.5 system-ui,sans-serif;margin:0;color:#111;background:#f4f4f4}
-header{background:#0b2238;color:#fff;padding:12px 24px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
-header a,header .link{color:#fff}
-nav{display:flex;gap:16px;align-items:center}nav form{margin:0}
-main{max-width:860px;margin:0 auto;padding:24px}
-.card{background:#fff;border:1px solid #ddd;padding:20px;margin-bottom:24px}
-h2{margin-top:0}
-label{display:block;font-weight:600;margin:12px 0 4px}
-input[type=text],input[type=url],input[type=password],select{width:100%;padding:8px;border:1px solid #bbb;font:inherit;box-sizing:border-box}
-button{background:#0b2238;color:#fff;border:0;padding:10px 18px;font:inherit;cursor:pointer;margin-top:16px}
-button.link{background:none;padding:0;margin:0;text-decoration:underline;color:inherit}
-button.danger{background:#a4161a;margin:0;padding:6px 12px}
-.msg{padding:12px 16px;margin-bottom:16px;background:#e6f4ea;border:1px solid #9bd3ae}
-.err{background:#fde8e8;border-color:#f5a3a3}
-.tier{margin-top:16px;font-weight:600;color:#555}
-.row{display:flex;align-items:center;gap:16px;padding:10px 0;border-top:1px solid #eee}
-.row img{width:140px;height:60px;object-fit:contain;background:#f4f4f4}
-.row .name{flex:1}.muted{color:#666;font-size:14px}
-code{background:#eee;padding:2px 4px;word-break:break-all}
-</style></head><body><header><strong>SLS 2027 admin</strong>' . $nav . '</header><main>' . $body . '</main></body></html>';
+function tier_badge($tier) {
+    return '<span class="badge" style="--tier:' . h(TIER_COLORS[$tier] ?? '#6b6d70') . '">' . h($tier) . '</span>';
+}
+
+function icon($path) {
+    return '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="' . $path . '" fill="currentColor"/></svg>';
+}
+
+// Logged in: sidebar + top bar with the page title and optional action buttons. Logged out: a centered card.
+function layout($title, $body, $active = '', $actions = '') {
+    $v = @filemtime(__DIR__ . '/admin.css');
+    $head = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
+        . '<meta name="robots" content="noindex"><title>' . h($title) . ' · SLS 2027 admin</title>'
+        . '<link rel="icon" href="../favicon-32.png"><link rel="stylesheet" href="admin.css?v=' . $v . '"></head><body>';
+
+    if (!logged_in()) {
+        echo $head . '<main class="auth"><img class="auth-logo" src="logo-white.png" alt="ITE UNF Student Chapter" width="180">'
+            . '<div class="auth-card">' . $body . '</div><p class="auth-foot">SLS 2027 admin</p></main></body></html>';
+        return;
+    }
+
+    $links = '';
+    foreach (NAV as $key => [$label, $path]) {
+        $links .= '<a href="index.php?action=' . $key . '"' . ($key === $active ? ' class="active" aria-current="page"' : '') . '>'
+            . icon($path) . h($label) . '</a>';
+    }
+    echo $head . '<div class="shell"><aside class="side">'
+        . '<a class="brand" href="index.php"><img src="logo-white.png" alt="" width="40"><span>SLS 2027<small>Admin</small></span></a>'
+        . '<nav class="side-nav" aria-label="Admin">' . $links . '</nav>'
+        . '<div class="side-foot"><a href="../" target="_blank" rel="noopener">' . icon('M14 3h7v7h-2V6.4l-9.3 9.3-1.4-1.4L17.6 5H14zM5 5h6v2H7v10h10v-4h2v6H5z') . 'View site</a>'
+        . '<form method="post" action="index.php?action=logout">' . csrf_field()
+        . '<button class="side-btn">' . icon('M10 17l1.4-1.4L8.8 13H20v-2H8.8l2.6-2.6L10 7l-5 5zM4 5h8V3H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8v-2H4z') . 'Log out</button></form></div>'
+        . '</aside><main class="main"><header class="top"><h1>' . h($title) . '</h1><div class="top-actions">' . $actions . '</div></header>'
+        . '<div class="content">' . $body . '</div></main></div></body></html>';
 }
