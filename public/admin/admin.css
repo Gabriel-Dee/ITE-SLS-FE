@@ -51,6 +51,7 @@ input[type=file] { font: inherit; font-size: 13px; }
 .hint { margin-top: 6px; font-size: 13px; color: var(--muted); }
 .hint.err { color: var(--danger); }
 .logo-preview { display: block; max-width: 100%; max-height: 120px; margin-top: 12px; padding: 12px; background: var(--surface); }
+.logo-preview[hidden] { display: none; }
 code { font: 13px/1.5 ui-monospace, "SF Mono", Menlo, monospace; background: var(--surface); padding: 2px 4px; word-break: break-all; }
 
 .msg { padding: 12px 16px; margin-bottom: 24px; background: #e8f5ec; border-left: 3px solid var(--success); color: var(--fg); }
@@ -144,6 +145,17 @@ td.strong { white-space: normal; min-width: 140px; }
 tbody tr:last-child td { border-bottom: 0; }
 tbody tr:hover { background: #fafafa; }
 .logo-thumb { display: block; width: 120px; height: 44px; object-fit: contain; object-position: left center; }
+/* Row actions: icon buttons (edit, show/hide, remove) */
+.row-actions { display: inline-flex; gap: 6px; }
+.row-actions form { display: contents; }
+.act { display: inline-grid; place-items: center; width: 36px; height: 36px; padding: 0; color: var(--muted); background: var(--bg); border: 1px solid var(--border-soft); border-radius: var(--radius-sm); cursor: pointer; }
+.act:hover { color: var(--fg); background: var(--surface); }
+.act-danger:hover { color: var(--danger); }
+/* Hidden sponsors (pledged, not paid): dimmed, with a label */
+tr.is-hidden td:not(.right):not(.strong) { opacity: .45; }
+tr.is-hidden td.strong { color: var(--muted); }
+.tag-hidden { display: inline-block; margin-left: 6px; padding: 1px 6px; font-size: 11px; font-weight: 700; color: var(--muted); border: 1px dashed var(--border); vertical-align: 1px; }
+label.check { display: flex; align-items: center; gap: 8px; font-weight: 400; }
 .badge { display: inline-block; padding: 2px 8px; font-size: 12px; font-weight: 600; color: var(--tier); background: color-mix(in oklab, var(--tier), white 88%); border: 1px solid color-mix(in oklab, var(--tier), white 65%); }
 .empty { padding: 40px 20px; text-align: center; }
 .empty p + p { margin: 6px auto 20px; max-width: 52ch; }

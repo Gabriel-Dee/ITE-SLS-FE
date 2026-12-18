@@ -1,46 +1,50 @@
-// Add-sponsor logo field: previews the chosen image, and turns a PDF into a transparent PNG in the browser
+// Sponsor logo fields (add and edit): previews the chosen image, and turns a PDF into a transparent PNG in the browser
 // (first page, blank margins trimmed) before upload. The server still accepts only PNG, JPG and WebP.
 const PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/build/'; // loaded only when a PDF is picked
 const MAX_BYTES = 2 * 1024 * 1024;
 
-const input = document.getElementById('logo');
-const note = document.getElementById('logo-note');
-const preview = document.getElementById('logo-preview');
-const defaultNote = note.textContent;
+// Works on every <input type="file" data-logo id="X"> with a note #X-note and a preview #X-preview (add and edit forms).
+for (const input of document.querySelectorAll('input[data-logo]')) setup(input);
 
-function say(text, isError = false) {
-  note.textContent = text;
-  note.classList.toggle('err', isError);
-}
+function setup(input) {
+  const note = document.getElementById(input.id + '-note');
+  const preview = document.getElementById(input.id + '-preview');
+  const defaultNote = note.textContent;
 
-function show(file) {
-  preview.src = URL.createObjectURL(file);
-  preview.hidden = false;
-}
-
-input.addEventListener('change', async () => {
-  const file = input.files[0];
-  preview.hidden = true;
-  if (!file) return say(defaultNote);
-  if (file.type !== 'application/pdf') {
-    show(file);
-    return say(file.size > MAX_BYTES ? 'That file is over 2 MB. Pick a smaller one.' : defaultNote, file.size > MAX_BYTES);
+  function say(text, isError = false) {
+    note.textContent = text;
+    note.classList.toggle('err', isError);
   }
 
-  say('Turning the PDF into a PNG…');
-  try {
-    const png = await pdfToPng(file);
-    const dt = new DataTransfer();
-    dt.items.add(new File([png.blob], file.name.replace(/\.pdf$/i, '') + '.png', { type: 'image/png' }));
-    input.files = dt.files; // the form now uploads the PNG instead of the PDF
-    show(input.files[0]);
-    say(`Done: the PDF's first page is now a ${png.width} × ${png.height} PNG. Check the preview below.`);
-  } catch (e) {
-    console.error(e);
-    input.value = '';
-    say("Couldn't read that PDF. Ask the sponsor for a PNG, or export one from the PDF.", true);
+  function show(file) {
+    preview.src = URL.createObjectURL(file);
+    preview.hidden = false;
   }
-});
+
+  input.addEventListener('change', async () => {
+    const file = input.files[0];
+    preview.hidden = true;
+    if (!file) return say(defaultNote);
+    if (file.type !== 'application/pdf') {
+      show(file);
+      return say(file.size > MAX_BYTES ? 'That file is over 2 MB. Pick a smaller one.' : defaultNote, file.size > MAX_BYTES);
+    }
+
+    say('Turning the PDF into a PNG…');
+    try {
+      const png = await pdfToPng(file);
+      const dt = new DataTransfer();
+      dt.items.add(new File([png.blob], file.name.replace(/\.pdf$/i, '') + '.png', { type: 'image/png' }));
+      input.files = dt.files; // the form now uploads the PNG instead of the PDF
+      show(input.files[0]);
+      say(`Done: the PDF's first page is now a ${png.width} × ${png.height} PNG. Check the preview below.`);
+    } catch (e) {
+      console.error(e);
+      input.value = '';
+      say("Couldn't read that PDF. Ask the sponsor for a PNG, or export one from the PDF.", true);
+    }
+  });
+}
 
 async function pdfToPng(file) {
   const pdfjs = await import(PDFJS + 'pdf.min.mjs');

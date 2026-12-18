@@ -1296,7 +1296,9 @@
       margin-top: var(--space-1);
     }
     .sponsor-tile-empty .sponsor-name { color: var(--muted); }
-    .sponsor-logo { display: block; width: 100%; max-width: 220px; height: auto; }
+    /* Every logo gets the same box, scaled to fit whatever its shape. Multiply blends a white
+       background (JPGs, PDFs with a white page) into the section's grey so it doesn't show as a box. */
+    .sponsor-logo { display: block; width: 100%; max-width: 200px; height: 88px; object-fit: contain; object-position: left center; mix-blend-mode: multiply; }
     .sponsor-logo-ask { margin: var(--space-4) auto 0; max-width: 60ch; color: var(--fg-2); font-size: var(--text-sm); }
     .sponsor-logo-ask a { color: var(--fg); text-decoration: underline; text-underline-offset: 3px; }
     .sponsor-link {

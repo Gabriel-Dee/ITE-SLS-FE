@@ -4,10 +4,12 @@ if (!defined('SLS_ADMIN')) { http_response_code(404); exit; }
 
 function overview_page() {
     $sponsors = read_json('sponsors');
-    $count = $total = 0;
+    // Totals and charts count only sponsors on the site; hidden ones (pledged, not paid) show as "pledged".
+    $count = $total = $pledged = 0;
     $byTier = array_fill_keys(TIERS, 0);
     foreach ($sponsors as $s) {
         if (!isset($byTier[$s['tier'] ?? ''])) continue;
+        if (!empty($s['hidden'])) { $pledged += TIER_PRICES[$s['tier']]; continue; }
         $byTier[$s['tier']]++;
         $total += TIER_PRICES[$s['tier']];
         $count++;
@@ -16,11 +18,11 @@ function overview_page() {
     $top = 'None yet';
     foreach (TIERS as $t) if ($byTier[$t]) { $top = $t; break; }
     $latest = $sponsors ? end($sponsors) : null;
-    $latestSub = $latest ? $latest['tier'] . (!empty($latest['added']) ? ' · ' . $latest['added'] : '') : 'add one from Sponsors';
+    $latestSub = $latest ? $latest['tier'] . (!empty($latest['added']) ? ' · ' . $latest['added'] : '') . (!empty($latest['hidden']) ? ' · hidden' : '') : 'add one from Sponsors';
 
     $cards = '<div class="cards">'
         . card('Sponsors', (string)$count, $count === 1 ? 'company on the site' : 'companies on the site')
-        . card('Committed', money($total), 'from sponsorship tiers')
+        . card('Committed', money($total), $pledged ? 'plus ' . money($pledged) . ' pledged, not paid (hidden)' : 'from sponsorship tiers')
         . card('Tiers filled', "$tiersFilled of " . count(TIERS), 'top tier: ' . $top)
         . card('Latest sponsor', $latest ? $latest['name'] : 'None yet', $latestSub)
         . '</div>';
@@ -53,8 +55,9 @@ function overview_page() {
     // Table: last five added, newest first.
     $rows = '';
     foreach (array_slice(array_reverse($sponsors), 0, 5) as $s) {
-        $rows .= '<tr><td><img class="logo-thumb" src="../' . h($s['logo'] ?? '') . '" alt=""></td>'
-            . '<td class="strong">' . h($s['name'] ?? '') . '</td><td>' . tier_badge($s['tier'] ?? '') . '</td>'
+        $hidden = !empty($s['hidden']);
+        $rows .= '<tr' . ($hidden ? ' class="is-hidden"' : '') . '><td><img class="logo-thumb" src="../' . h($s['logo'] ?? '') . '" alt=""></td>'
+            . '<td class="strong">' . h($s['name'] ?? '') . ($hidden ? ' <span class="tag-hidden">Hidden</span>' : '') . '</td><td>' . tier_badge($s['tier'] ?? '') . '</td>'
             . '<td>' . money(TIER_PRICES[$s['tier'] ?? ''] ?? 0) . '</td><td class="muted">' . h($s['added'] ?? 'Earlier') . '</td></tr>';
     }
     $recent = '<section class="panel"><div class="panel-head"><h2>Recent sponsors</h2><a href="index.php?action=sponsors">View all</a></div>'

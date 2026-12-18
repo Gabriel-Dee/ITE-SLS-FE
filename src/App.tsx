@@ -110,11 +110,12 @@ function ShowroomChapter({
       const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
 
       // Sponsors saved in the admin (/admin/) live in data/sponsors.json on the server.
+      // "hidden": true marks sponsors added in the admin but not paid yet; they stay off the site.
       const [sponsors, setSponsors] = useState(SPONSORS);
       useEffect(() => {
         fetch('data/sponsors.json', { cache: 'no-store' })
           .then((r) => (r.ok ? r.json() : null))
-          .then((list) => { if (Array.isArray(list)) setSponsors(list); })
+          .then((list) => { if (Array.isArray(list)) setSponsors(list.filter((s: { hidden?: boolean }) => !s.hidden)); })
           .catch(() => {});
       }, []);
 
