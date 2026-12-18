@@ -106,8 +106,8 @@ function delete_upload($path) {
 
 function layout($title, $body) {
     $nav = logged_in()
-        ? '<nav><a href="./">Sponsors</a><a href="../" target="_blank" rel="noopener">View site</a>'
-          . '<form method="post" action="./?action=logout">' . csrf_field() . '<button class="link">Log out</button></form></nav>'
+        ? '<nav><a href="index.php">Sponsors</a><a href="../" target="_blank" rel="noopener">View site</a>'
+          . '<form method="post" action="index.php?action=logout">' . csrf_field() . '<button class="link">Log out</button></form></nav>'
         : '';
     echo '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
         . '<meta name="robots" content="noindex"><title>' . h($title) . ' · SLS 2027 admin</title><style>

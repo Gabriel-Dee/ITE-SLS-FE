@@ -34,7 +34,7 @@ function sponsors_page($isPost) {
         } catch (RuntimeException $e) {
             $_SESSION['flash'] = ['err', $e->getMessage()];
         }
-        header('Location: ./'); // post-redirect-get, so a reload doesn't resubmit
+        header('Location: index.php'); // post-redirect-get, so a reload doesn't resubmit
         exit;
     }
 

@@ -1,0 +1,3 @@
+# Open the admin at /admin/ and never list the folder contents.
+DirectoryIndex index.php
+Options -Indexes

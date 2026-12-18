@@ -29,7 +29,7 @@ npm run build   # production build
 
 ## Admin
 
-`https://ite.domains.unf.edu/admin/` is a small PHP admin (in `public/admin/`, deployed with the site). Today it manages sponsors: pick a tier, type the name, upload the logo, and the site shows it straight away, with no rebuild.
+`https://ite.domains.unf.edu/admin/` (or `/admin/index.php`, which always works) is a small PHP admin (in `public/admin/`, deployed with the site). Today it manages sponsors: pick a tier, type the name, upload the logo, and the site shows it straight away, with no rebuild.
 
 **One-time setup:** open `/admin/`, type a password (12+ characters) and press "Make config line". In cPanel File Manager, create `/home/eimlycmpstk/sls-admin-config.php` (next to `public_html`, not inside it) containing that one line. Reload `/admin/` and log in. To change the password, delete that file and do this again.
 

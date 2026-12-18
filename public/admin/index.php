@@ -29,11 +29,11 @@ if (!logged_in()) {
     $err = '';
     if ($isPost && $action === 'login') {
         check_csrf();
-        if (try_login($_POST['password'] ?? '')) { header('Location: ./'); exit; }
+        if (try_login($_POST['password'] ?? '')) { header('Location: index.php'); exit; }
         $err = '<div class="msg err">Wrong password.</div>';
     }
     layout('Log in', '<div class="card"><h2>Log in</h2>' . $err
-        . '<form method="post" action="./?action=login">' . csrf_field()
+        . '<form method="post" action="index.php?action=login">' . csrf_field()
         . '<label for="p">Password</label><input type="password" id="p" name="password" required autofocus autocomplete="current-password">'
         . '<button>Log in</button></form></div>');
     exit;
@@ -45,7 +45,7 @@ switch ($action) {
     case 'logout':
         $_SESSION = [];
         session_destroy();
-        header('Location: ./');
+        header('Location: index.php');
         exit;
     // New sections go here, e.g. case 'schedule': schedule_page($isPost); break;
     default:
