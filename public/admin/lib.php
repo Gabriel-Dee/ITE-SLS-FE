@@ -8,6 +8,13 @@ if (!defined('SLS_ADMIN')) { http_response_code(404); exit; }
 const SITE_ROOT = __DIR__ . '/..';
 // Config sits outside public_html so it can never be downloaded: /home/<user>/sls-admin-config.php
 define('CONFIG_FILE', getenv('SLS_ADMIN_CONFIG') ?: dirname(__DIR__, 2) . '/sls-admin-config.php');
+// Team members' logins (password hashes), also outside public_html, next to the config.
+define('USERS_FILE', getenv('SLS_USERS_FILE') ?: dirname(CONFIG_FILE) . '/sls-users.json');
+
+// Who can do what. The owner logs in as OWNER with the password in the config file and is the only one
+// who sees Team. Managers add sponsors and make tickets. Check-in volunteers check people in and see the rest read-only.
+const OWNER = 'admin';
+const ROLES = ['manager' => 'Manager', 'checkin' => 'Check-in volunteer'];
 
 // Same prices and colors as sponsorPackages in src/data.ts and .package-* in src/index.css; change both together.
 const TIERS = ['Diamond', 'Gold', 'Silver', 'Bronze'];
@@ -19,6 +26,8 @@ const NAV = [
     'overview' => ['Overview', 'M3 13h8V3H3zm0 8h8v-6H3zm10 0h8V11h-8zm0-18v6h8V3z'],
     'sponsors' => ['Sponsors', 'M12 2 15 8.5l7 .9-5.1 4.8 1.3 6.9L12 17.8 5.8 21.1l1.3-6.9L2 9.4l7-.9z'],
     'tickets' => ['Tickets', 'M2 6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v3a3 3 0 0 0 0 6v3a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-3a3 3 0 0 0 0-6zm11 1h-2v2h2zm0 4h-2v2h2zm0 4h-2v2h2z'],
+    'checkin' => ['Check-in', 'M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z'],
+    'team' => ['Team', 'M16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6m-8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6m0 2c-2.3 0-7 1.2-7 3.5V19h14v-2.5C15 14.2 10.3 13 8 13m8 0c-.3 0-.6 0-1 .1 1.2.8 2 2 2 3.4V19h6v-2.5c0-2.3-4.7-3.5-7-3.5'],
 ];
 
 date_default_timezone_set('America/New_York'); // ticket check-in times, sponsor dates
@@ -40,7 +49,8 @@ function start_session() {
         exit;
     }
     session_set_cookie_params(['lifetime' => 0, 'path' => rtrim(dirname($_SERVER['SCRIPT_NAME']), '/') . '/',
-        'secure' => $https, 'httponly' => true, 'samesite' => 'Strict']);
+        'secure' => $https, 'httponly' => true, 'samesite' => 'Lax']);
+    // Lax, not Strict: a ticket QR opened from the iPad camera app must arrive logged in. Every POST still needs the CSRF token.
     session_name('sls_admin');
     session_start();
     if (isset($_SESSION['seen']) && time() - $_SESSION['seen'] > 7200) { $_SESSION = []; } // 2 h idle timeout
@@ -50,13 +60,43 @@ function start_session() {
     header('Cache-Control: no-store');
 }
 
-function logged_in() { return !empty($_SESSION['admin']); }
+// Team members: [{"username": "maria", "name": "Maria Lopez", "role": "manager", "hash": "...", "added": "2026-12-18"}]
+function read_users() {
+    $d = is_file(USERS_FILE) ? json_decode(file_get_contents(USERS_FILE), true) : [];
+    return is_array($d) ? $d : [];
+}
 
-function try_login($password) {
-    $hash = config()['password_hash'] ?? '';
+function find_user($users, $username) {
+    foreach ($users as $i => $u) if (($u['username'] ?? '') === $username) return $i;
+    return -1;
+}
+
+// The logged-in person, read fresh each request so a removed member or changed role applies at once. Null if logged out.
+function current_user() {
+    $name = $_SESSION['user'] ?? '';
+    if ($name === '') return null;
+    if ($name === OWNER) return ['username' => OWNER, 'name' => OWNER, 'role' => 'owner'];
+    $users = read_users();
+    $i = find_user($users, $name);
+    return $i < 0 ? null : $users[$i];
+}
+
+function logged_in() { return current_user() !== null; }
+function is_owner() { return (current_user()['role'] ?? '') === 'owner'; }
+function can_edit() { return in_array(current_user()['role'] ?? '', ['owner', 'manager'], true); }
+
+function try_login($username, $password) {
+    $username = strtolower(trim($username));
+    if ($username === OWNER) {
+        $hash = config()['password_hash'] ?? '';
+    } else {
+        $users = read_users();
+        $i = find_user($users, $username);
+        $hash = $i < 0 ? '' : $users[$i]['hash'];
+    }
     if ($hash !== '' && password_verify($password, $hash)) {
         session_regenerate_id(true);
-        $_SESSION['admin'] = true;
+        $_SESSION['user'] = $username;
         return true;
     }
     sleep(2); // ponytail: slows guessing, no lockout; add a per-IP counter if the logs show brute forcing
@@ -87,6 +127,26 @@ function read_json($name) {
     if (!is_file($f)) return [];
     $d = json_decode(file_get_contents($f), true);
     return is_array($d) ? $d : [];
+}
+
+// Read, change and save a JSON list outside public_html under a file lock, so two people saving at once can't lose an entry.
+function update_locked_json($file, callable $change) {
+    $fp = fopen($file, 'c+');
+    if (!$fp) throw new RuntimeException('Could not open a file on the server.');
+    flock($fp, LOCK_EX);
+    $list = json_decode(stream_get_contents($fp), true) ?: [];
+    try {
+        $result = $change($list);
+        ftruncate($fp, 0);
+        rewind($fp);
+        fwrite($fp, json_encode(array_values($list), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+        fflush($fp);
+    } finally {
+        flock($fp, LOCK_UN);
+        fclose($fp);
+    }
+    @chmod($file, 0600);
+    return $result;
 }
 
 function write_json($name, $data) {
@@ -150,13 +210,15 @@ function layout($title, $body, $active = '', $actions = '') {
 
     $links = '';
     foreach (NAV as $key => [$label, $path]) {
+        if ($key === 'team' && !is_owner()) continue;
         $links .= '<a href="index.php?action=' . $key . '"' . ($key === $active ? ' class="active" aria-current="page"' : '') . '>'
             . icon($path) . h($label) . '</a>';
     }
     echo $head . '<div class="shell"><aside class="side">'
         . '<a class="brand" href="index.php"><img src="logo-white.png" alt="" width="40"><span>SLS 2027<small>Admin</small></span></a>'
         . '<nav class="side-nav" aria-label="Admin">' . $links . '</nav>'
-        . '<div class="side-foot"><a href="../" target="_blank" rel="noopener">' . icon('M14 3h7v7h-2V6.4l-9.3 9.3-1.4-1.4L17.6 5H14zM5 5h6v2H7v10h10v-4h2v6H5z') . 'View site</a>'
+        . '<div class="side-foot"><p class="side-user">' . h(current_user()['name']) . '<small>' . h(current_user()['role'] === 'owner' ? 'Owner' : ROLES[current_user()['role']]) . '</small></p>'
+        . '<a href="../" target="_blank" rel="noopener">' . icon('M14 3h7v7h-2V6.4l-9.3 9.3-1.4-1.4L17.6 5H14zM5 5h6v2H7v10h10v-4h2v6H5z') . 'View site</a>'
         . '<form method="post" action="index.php?action=logout">' . csrf_field()
         . '<button class="side-btn">' . icon('M10 17l1.4-1.4L8.8 13H20v-2H8.8l2.6-2.6L10 7l-5 5zM4 5h8V3H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8v-2H4z') . 'Log out</button></form></div>'
         . '</aside><main class="main"><header class="top"><h1>' . h($title) . '</h1><div class="top-actions">' . $actions . '</div></header>'

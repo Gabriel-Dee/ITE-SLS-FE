@@ -105,18 +105,18 @@ function sponsors_page($isPost) {
                 . '<td class="strong">' . h($name) . ($hidden ? ' <span class="tag-hidden">Hidden</span>' : '') . '</td><td>' . tier_badge($tier) . '</td>'
                 . '<td>' . money(TIER_PRICES[$tier]) . '</td><td>' . $site . '</td>'
                 . '<td class="muted">' . h($s['added'] ?? 'Earlier') . '</td>'
-                . '<td class="right"><div class="row-actions">'
-                . '<button type="button" class="act" data-edit="' . (int)$i . '" data-sponsor="' . h($edit) . '" aria-label="Edit ' . h($name) . '" title="Edit">' . icon(ICON_EDIT) . '</button>'
+                . (!can_edit() ? '<td></td></tr>' : '<td class="right"><div class="row-actions">'
+                . '<button type="button" class="act" data-edit=""' . (int)$i . '" data-sponsor="' . h($edit) . '" aria-label="Edit ' . h($name) . '" title="Edit">' . icon(ICON_EDIT) . '</button>'
                 . '<form method="post" action="index.php?action=sponsors">' . csrf_field() . '<input type="hidden" name="op" value="toggle"><input type="hidden" name="index" value="' . (int)$i . '">'
                 . '<button class="act" aria-label="' . $toggle[0] . ': ' . h($name) . '" title="' . $toggle[0] . '">' . icon($toggle[1]) . '</button></form>'
                 . '<button type="button" class="act act-danger" data-remove="' . (int)$i . '" data-name="' . h($name) . '" aria-label="Remove ' . h($name) . '" title="Remove">' . icon(ICON_TRASH) . '</button>'
-                . '</div></td></tr>';
+                . '</div></td></tr>');
         }
     }
     $table = $rows
         ? '<div class="table-wrap"><table><thead><tr><th>Logo</th><th>Company</th><th>Tier</th><th>Amount</th><th>Website</th><th>Added</th><th></th></tr></thead><tbody>' . $rows . '</tbody></table></div>'
         : '<div class="empty"><p class="strong">No sponsors saved yet</p><p class="muted">Sponsors you add here appear on the site straight away, under their tier.</p>'
-          . '<button type="button" class="btn" data-open="add-dialog">Add the first sponsor</button></div>';
+          . (can_edit() ? '<button type="button" class="btn" data-open="add-dialog">Add the first sponsor</button>' : '') . '</div>';
 
     $options = '';
     foreach (TIERS as $tier) $options .= '<option value="' . h($tier) . '">' . h($tier) . ' · ' . money(TIER_PRICES[$tier]) . '</option>';
@@ -185,5 +185,5 @@ document.querySelectorAll("[data-remove]").forEach(b => b.onclick = () => {
         . ($hiddenCount ? ' · ' . $hiddenCount . ' hidden' : '') . '</span></div>' . $table . '</section>'
         . $addDialog . $editDialog . $removeDialog . $script,
         'sponsors',
-        '<button type="button" class="btn" data-open="add-dialog">+ Add sponsor</button>');
+        can_edit() ? '<button type="button" class="btn" data-open="add-dialog">+ Add sponsor</button>' : '<span class="muted">View only</span>');
 }

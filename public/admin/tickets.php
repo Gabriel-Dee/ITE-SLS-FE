@@ -10,25 +10,7 @@ const TICKET_TYPES = ['Student', 'Professional'];
 const TICKET_COLORS = ['Student' => '#00B2E2', 'Professional' => '#A7A8A9'];
 define('TICKETS_FILE', getenv('SLS_TICKETS_FILE') ?: dirname(CONFIG_FILE) . '/sls-tickets.json');
 
-// Read, change and save the list under a file lock, so two admins adding at once can't lose a ticket.
-function update_tickets(callable $change) {
-    $fp = fopen(TICKETS_FILE, 'c+');
-    if (!$fp) throw new RuntimeException('Could not open the ticket list on the server.');
-    flock($fp, LOCK_EX);
-    $tickets = json_decode(stream_get_contents($fp), true) ?: [];
-    try {
-        $result = $change($tickets);
-        ftruncate($fp, 0);
-        rewind($fp);
-        fwrite($fp, json_encode(array_values($tickets), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
-        fflush($fp);
-    } finally {
-        flock($fp, LOCK_UN);
-        fclose($fp);
-    }
-    @chmod(TICKETS_FILE, 0600);
-    return $result;
-}
+function update_tickets(callable $change) { return update_locked_json(TICKETS_FILE, $change); }
 
 function read_tickets() {
     $d = is_file(TICKETS_FILE) ? json_decode(file_get_contents(TICKETS_FILE), true) : [];
@@ -108,12 +90,12 @@ function tickets_page($isPost) {
             . '<td style="white-space:normal;min-width:160px"><span class="strong">' . h($t['name']) . '</span>' . ($t['email'] ? '<br><span class="muted">' . h($t['email']) . '</span>' : '') . '</td>'
             . '<td>' . type_badge($t['type']) . '</td><td style="white-space:normal;min-width:160px">' . h($t['org']) . '</td>'
             . '<td>' . ($t['checked_in'] ? h($t['checked_in']) : '<span class="muted">Not yet</span>') . '</td>'
-            . '<td class="right"><button type="button" class="btn btn-ghost btn-sm" data-remove="' . h($t['id']) . '" data-name="' . h($t['name']) . '">Remove</button></td></tr>';
+            . '<td class="right">' . (can_edit() ? '<button type="button" class="act act-danger" data-remove="' . h($t['id']) . '" data-name="' . h($t['name']) . '" aria-label="Remove ' . h($t['name']) . '\'s ticket" title="Remove">' . icon(ICON_TRASH) . '</button>' : '') . '</td></tr>';
     }
     $table = $rows
         ? '<div class="table-wrap"><table><thead><tr><th>Ticket</th><th>Name</th><th>Type</th><th>Organization</th><th>Checked in</th><th></th></tr></thead><tbody>' . $rows . '</tbody></table></div>'
         : '<div class="empty"><p class="strong">No tickets yet</p><p class="muted">Make one per registered attendee. Each gets a unique code and QR, and downloads as a PDF in the SLS ticket design.</p>'
-          . '<button type="button" class="btn" data-open="add-dialog">Make the first ticket</button></div>';
+          . (can_edit() ? '<button type="button" class="btn" data-open="add-dialog">Make the first ticket</button>' : '') . '</div>';
 
     $options = '';
     foreach (TICKET_TYPES as $type) $options .= '<option value="' . h($type) . '">' . h($type) . '</option>';
@@ -154,44 +136,60 @@ document.querySelectorAll("[data-remove]").forEach(b => b.onclick = () => {
         . '<div class="panel-head"><h2>All tickets</h2><span class="muted">' . count($tickets) . ' made · ' . $in . ' checked in</span></div>' . $table . '</section>'
         . $addDialog . $removeDialog . $script,
         'tickets',
-        '<button type="button" class="btn" data-open="add-dialog">+ Make ticket</button>');
+        can_edit() ? '<button type="button" class="btn" data-open="add-dialog">+ Make ticket</button>' : '<a class="btn" href="index.php?action=checkin">Check-in</a>');
 }
 
-// Door check-in: the ticket QR opens index.php?action=checkin&t=<code>. Shows who it is; one tap records it.
+// Door check-in. A scanned ticket QR opens index.php?action=checkin&t=<code> (the iPad camera app opens it in Safari);
+// or type a name or code in the search box. One tap checks them in, then the page is ready for the next person.
 function checkin_page($isPost) {
-    $id = clean_id($_POST['id'] ?? $_GET['t'] ?? '');
     if ($isPost) {
+        $id = clean_id($_POST['id'] ?? '');
         $when = date('D M j, g:i A');
-        update_tickets(function (&$tickets) use ($id, $when) {
+        $t = update_tickets(function (&$tickets) use ($id, $when) {
             $i = find_ticket($tickets, $id);
-            if ($i >= 0 && empty($tickets[$i]['checked_in'])) $tickets[$i]['checked_in'] = $when;
+            if ($i < 0) return null;
+            $before = $tickets[$i]['checked_in'];
+            if ($before === '') $tickets[$i]['checked_in'] = $when;
+            return $tickets[$i] + ['was' => $before];
         });
-        header('Location: index.php?action=checkin&t=' . $id);
+        if (!$t) flash('err', 'That ticket was removed. Find the person by name.');
+        elseif ($t['was']) flash('err', $t['name'] . ' was already checked in at ' . $t['was'] . '. Let them in; no second badge.');
+        else flash('ok', '✓ ' . $t['name'] . ' is checked in. Give them a ' . $t['type'] . ' badge.');
+        header('Location: index.php?action=checkin');
         exit;
     }
 
+    $q = trim($_GET['q'] ?? $_GET['t'] ?? '');
+    $id = clean_id($q);
     $tickets = read_tickets();
-    $i = find_ticket($tickets, $id);
-    $find = '<form method="get" action="index.php" style="margin-top:24px"><input type="hidden" name="action" value="checkin">'
-        . '<label for="t">Type a ticket code</label><input type="text" id="t" name="t" inputmode="numeric" autocomplete="off" placeholder="1234 5678">'
-        . '<button class="btn btn-block">Look up</button></form>';
-    if ($i < 0) {
-        $card = $id === ''
-            ? '<p class="muted">Scan a ticket QR with the phone camera, or type the 8-digit code.</p>'
-            : '<div class="msg err" role="status"><span class="strong">No ticket ' . h(ticket_code($id)) . '.</span> Check the code, or find the person by name in Tickets.</div>';
-        layout('Check-in', $card . $find, 'tickets');
-        return;
+    $search = '<form method="get" action="index.php" class="panel panel-body checkin-search"><input type="hidden" name="action" value="checkin">'
+        . '<label for="q">Name or ticket code</label><div class="search-row"><input type="search" id="q" name="q" value="' . h($q) . '" autocomplete="off" autocapitalize="words" placeholder="Jane Doe or 1234 5678">'
+        . '<button class="btn">Search</button></div><p class="hint">Or scan the ticket QR with the iPad camera.</p></form>';
+
+    // An 8-digit code, or a name (or part of one, or their university or company).
+    $matches = [];
+    if (strlen($id) === 8) {
+        $i = find_ticket($tickets, $id);
+        if ($i >= 0) $matches[] = $tickets[$i];
+    } elseif ($q !== '') {
+        foreach ($tickets as $t) if (mb_stripos($t['name'] . ' ' . $t['org'], $q) !== false) $matches[] = $t;
+        usort($matches, fn($a, $b) => strcasecmp($a['name'], $b['name']));
     }
 
-    $t = $tickets[$i];
-    $who = '<p style="font-size:28px;font-weight:600;margin:8px 0 4px">' . h($t['name']) . '</p>'
-        . '<p>' . type_badge($t['type']) . ' <span class="muted">' . h($t['org']) . '</span></p>'
-        . '<p class="muted" style="font-family:ui-monospace,Menlo,monospace">' . h(ticket_code($t['id'])) . '</p>';
-    if ($t['checked_in']) {
-        $card = '<div class="msg err" role="status"><span class="strong">Already checked in</span> at ' . h($t['checked_in']) . '. Let them in; no second badge.</div>' . $who;
-    } else {
-        $card = $who . '<form method="post" action="index.php?action=checkin">' . csrf_field() . '<input type="hidden" name="id" value="' . h($t['id']) . '">'
-            . '<button class="btn btn-block" style="font-size:18px;padding:14px">Check in · give ' . h($t['type']) . ' badge</button></form>';
+    $rows = '';
+    foreach (array_slice($matches, 0, 30) as $t) {
+        $action = $t['checked_in']
+            ? '<span class="muted">Checked in ' . h($t['checked_in']) . '</span>'
+            : '<form method="post" action="index.php?action=checkin">' . csrf_field() . '<input type="hidden" name="id" value="' . h($t['id']) . '"><button class="btn">Check in</button></form>';
+        $rows .= '<tr><td class="strong" style="font-size:18px">' . h($t['name']) . '</td><td>' . type_badge($t['type']) . '</td>'
+            . '<td class="muted" style="white-space:normal">' . h($t['org']) . '</td><td class="muted" style="font-family:ui-monospace,Menlo,monospace">' . h(ticket_code($t['id'])) . '</td>'
+            . '<td class="right">' . $action . '</td></tr>';
     }
-    layout('Check-in', '<section class="panel"><div class="panel-body">' . $card . '</div></section>' . $find, 'tickets');
+    $in = count(array_filter($tickets, fn($t) => $t['checked_in'] !== ''));
+    $results = $q === '' ? ''
+        : ($rows
+            ? '<section class="panel"><div class="panel-head"><h2>' . count($matches) . ' found</h2></div><div class="table-wrap"><table><tbody>' . $rows . '</tbody></table></div></section>'
+            : '<div class="msg err" role="status">No ticket matches "' . h($q) . '". Check the spelling, or try part of the name.</div>');
+
+    layout('Check-in', take_flash() . $search . $results, 'checkin', '<span class="muted">' . $in . ' of ' . count($tickets) . ' checked in</span>');
 }

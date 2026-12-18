@@ -6,6 +6,7 @@ require __DIR__ . '/lib.php';
 require __DIR__ . '/sponsors.php';
 require __DIR__ . '/overview.php';
 require __DIR__ . '/tickets.php';
+require __DIR__ . '/team.php';
 
 start_session();
 $action = $_GET['action'] ?? '';
@@ -17,7 +18,7 @@ if (empty(config()['password_hash'])) {
     $out = '';
     if ($isPost && strlen($_POST['password'] ?? '') >= 12) {
         $line = "<?php return ['password_hash' => '" . password_hash($_POST['password'], PASSWORD_DEFAULT) . "'];";
-        $out = '<div class="msg">In cPanel File Manager, create <code>' . h(CONFIG_FILE) . '</code> (outside public_html) with exactly this line, then reload this page:<br><br><code>' . h($line) . '</code></div>';
+        $out = '<div class="msg">In cPanel File Manager, create <code>' . h(CONFIG_FILE) . '</code> (outside public_html) with exactly this line, then reload this page and log in with the username <code>' . OWNER . '</code> and this password:<br><br><code>' . h($line) . '</code></div>';
     } elseif ($isPost) {
         $out = '<div class="msg err">Use at least 12 characters.</div>';
     }
@@ -33,17 +34,25 @@ if (!logged_in()) {
     $err = '';
     if ($isPost && $action === 'login') {
         check_csrf();
-        if (try_login($_POST['password'] ?? '')) { header('Location: ' . ($_SESSION['after_login'] ?? 'index.php')); unset($_SESSION['after_login']); exit; }
-        $err = '<div class="msg err">Wrong password.</div>';
+        if (try_login($_POST['username'] ?? '', $_POST['password'] ?? '')) { header('Location: ' . ($_SESSION['after_login'] ?? 'index.php')); unset($_SESSION['after_login']); exit; }
+        $err = '<div class="msg err">Wrong username or password.</div>';
     }
-    layout('Log in', '<h1 class="auth-title">Log in</h1><p class="muted">Manage sponsors and site content.</p>' . $err
+    layout('Log in', '<h1 class="auth-title">Log in</h1><p class="muted">SLS 2027 team: sponsors, tickets and check-in.</p>' . $err
         . '<form method="post" action="index.php?action=login">' . csrf_field()
-        . '<label for="p">Password</label><input type="password" id="p" name="password" required autofocus autocomplete="current-password">'
+        . '<label for="u">Username</label><input type="text" id="u" name="username" required autofocus autocapitalize="none" autocomplete="username" value="' . h($_POST['username'] ?? '') . '">'
+        . '<label for="p">Password</label><input type="password" id="p" name="password" required autocomplete="current-password">'
         . '<button class="btn btn-block">Log in</button></form>');
     exit;
 }
 
 if ($isPost) check_csrf();
+
+// Roles: only the owner opens Team; only the owner and managers change sponsors and tickets. Everyone can check people in.
+if (($action === 'team' && !is_owner()) || ($isPost && in_array($action, ['sponsors', 'tickets'], true) && !can_edit())) {
+    http_response_code(403);
+    layout('Not allowed', '<div class="msg err" role="status">Your role can\'t do that. Ask the owner if you need it.</div>');
+    exit;
+}
 
 switch ($action) {
     case 'logout':
@@ -60,7 +69,11 @@ switch ($action) {
     case 'checkin':
         checkin_page($isPost);
         break;
+    case 'team':
+        team_page($isPost);
+        break;
     // New sections go here, e.g. case 'schedule': schedule_page($isPost); break;
     default:
-        overview_page();
+        if (current_user()['role'] === 'checkin') checkin_page(false); // volunteers land on check-in
+        else overview_page();
 }

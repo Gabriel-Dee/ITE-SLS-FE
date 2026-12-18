@@ -43,7 +43,7 @@ h1, h2 { color: var(--fg); font-weight: 500; line-height: 1.2; }
 
 /* Forms */
 label { display: block; margin: 16px 0 6px; font-size: 13px; font-weight: 500; color: var(--fg); }
-input[type=text], input[type=url], input[type=email], input[type=password], select {
+input[type=text], input[type=url], input[type=email], input[type=search], input[type=password], select {
   width: 100%; min-height: 40px; padding: 8px 12px; font: inherit; color: var(--fg);
   background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm);
 }
@@ -81,6 +81,8 @@ code { font: 13px/1.5 ui-monospace, "SF Mono", Menlo, monospace; background: var
 .side-nav a:hover, .side-foot a:hover, .side-btn:hover { background: rgba(255,255,255,.08); color: #fff; }
 .side-nav a.active { background: rgba(255,255,255,.12); color: #fff; }
 .side-foot { margin-top: auto; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.12); }
+.side-user { margin: 0 0 8px; padding: 0 12px; font-size: 14px; font-weight: 500; color: #fff; }
+.side-user small { display: block; font-weight: 400; font-size: 12px; color: rgba(255,255,255,.6); }
 
 .main { min-width: 0; }
 .top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 32px; background: var(--bg); border-bottom: 1px solid var(--border-soft); }
@@ -103,6 +105,12 @@ code { font: 13px/1.5 ui-monospace, "SF Mono", Menlo, monospace; background: var
 .panel-head h2 { font-size: 17px; }
 .panel-head a { font-size: 13px; }
 .panel-body { padding: 20px; }
+/* Check-in: big search box for the iPads at the door */
+.checkin-search { margin-bottom: 24px; }
+.checkin-search label { margin-top: 0; font-size: 15px; }
+.search-row { display: flex; gap: 8px; }
+.search-row input { flex: 1; min-height: 48px; font-size: 18px; }
+.search-row .btn { min-height: 48px; }
 
 /* Bar chart */
 .bar-row { display: grid; grid-template-columns: 72px 1fr 32px; align-items: center; gap: 12px; }
@@ -177,8 +185,10 @@ label.check { display: flex; align-items: center; gap: 8px; font-weight: 400; }
   .brand { border: 0; margin: 0; padding: 0 8px 0 0; }
   .brand img { width: 40px; }
   .side-nav { flex-direction: row; }
+  .side-nav a { white-space: nowrap; }
   .side-foot { margin: 0 0 0 auto; padding: 0; border: 0; display: flex; }
   .side-foot a, .side-btn { width: auto; }
+  .side-user { display: none; }
   .top, .content { padding-left: 16px; padding-right: 16px; }
   .content { padding-top: 16px; }
   .cards, .grid-2 { gap: 12px; margin-bottom: 16px; }
